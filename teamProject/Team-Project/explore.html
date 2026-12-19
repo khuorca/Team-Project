@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>예측 탐험 - 100년의 예측</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-inner">
+                <div class="wrapper">
+                    <a href="index.html" class="logo">
+                        <div class="logo-icon"></div>
+                        <span class="logo-text">100년의 예측</span>
+                    </a>
+                </div>
+                <ul class="nav">
+                    <li><a href="index.html">홈</a></li>
+                    <li><a href="explore.html" class="active">예측 탐험</a></li>
+                    <li><a href="debate_detail.html">전체 토론</a></li>
+                </ul>
+                <div class="wrapper">
+                    <a href="login.html" class="login">로그인</a>
+                </div>
+            </div>
+        </header>
+
+        <main class="page-main">
+            <section class="explore-hero">
+                <h1>책 속 미래 예측을 탐험해보세요</h1>
+                <p>《앞으로 100년》이 예측한 미래를 탐색하고, 현실과 비교하며 토론에 참여해보세요.</p>
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="예측을 검색해보세요 (예: AI, 강대국, 우주)">
+                    <button type="button" onclick="filterCards()">검색</button>
+                </div>
+            </section>
+
+            <div class="explore-layout">
+                <aside class="filter-box">
+                    <h2>필터</h2>
+
+                    <div class="filter-group">
+                        <div class="filter-label">분야별</div>
+                        <div class="filter-chips" id="categoryFilters">
+                            <button class="chip active" data-category="전체">전체</button>
+                            <button class="chip" data-category="국제 질서">국제 질서</button>
+                            <button class="chip" data-category="기술">기술</button>
+                            <button class="chip" data-category="환경">환경</button>
+                            <button class="chip" data-category="사회">사회</button>
+                            <button class="chip" data-category="우주">우주</button>
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <div class="filter-label">연도별</div>
+                        <div class="filter-chips">
+                            <button class="chip active">전체</button>
+                            <button class="chip">2020년대</button>
+                            <button class="chip">2030년대</button>
+                            <button class="chip">2050년대 이후</button>
+                        </div>
+                    </div>
+                </aside>
+
+                <section class="explore-results">
+                    <div class="results-top">
+                        <span id="resultCount">총 4개의 예측이 있어요</span>
+                        <span>정렬: 인기순</span>
+                    </div>
+
+                    <div class="prediction-grid" id="predictionGrid">
+                        <article class="prediction-card" data-category="국제 질서">
+                            <div class="card-meta">
+                                <span class="tag-badge">국제 질서</span>
+                                <span>21세기 중반</span>
+                            </div>
+                            <h3>미국과 새로운 강대국의 충돌</h3>
+                            <p>미국의 패권이 흔들리고, 새로운 강대국이 세계 질서를 주도할 것이라는 예측입니다.</p>
+                            <div class="vote-summary">
+                                <span class="vote-high">78% 가능성 높음</span>
+                                <span class="vote-low">22% 터무니없음</span>
+                            </div>
+                            <div class="vote-bar"><div class="vote-bar-fill" style="width: 78%;"></div></div>
+                            <div class="card-footer">
+                                <span>토론 12개</span>
+                                <a href="debate_detail.html" class="btn-outline">토론 보기 →</a>
+                            </div>
+                        </article>
+
+                        <article class="prediction-card" data-category="기술">
+                            <div class="card-meta">
+                                <span class="tag-badge">기술</span>
+                                <span>2030년대</span>
+                            </div>
+                            <h3>AI가 인간의 일자리를 대체할까?</h3>
+                            <p>인공지능의 발전으로 많은 직업이 사라지고, 새로운 일자리가 생길 것이라는 예측입니다.</p>
+                            <div class="vote-summary">
+                                <span class="vote-high">72% 가능성 높음</span>
+                                <span class="vote-low">28% 터무니없음</span>
+                            </div>
+                            <div class="vote-bar"><div class="vote-bar-fill" style="width: 72%;"></div></div>
+                            <div class="card-footer">
+                                <span>토론 24개</span>
+                                <a href="debate_detail.html" class="btn-outline">토론 보기 →</a>
+                            </div>
+                        </article>
+
+                        <article class="prediction-card" data-category="환경">
+                            <div class="card-meta">
+                                <span class="tag-badge">환경</span>
+                                <span>2050년대 이후</span>
+                            </div>
+                            <h3>기후 변화로 인한 대규모 식량 위기가 올까?</h3>
+                            <p>지구 온난화가 심화되면서 식량 생산에 큰 타격이 있을 것이라는 예측입니다.</p>
+                            <div class="vote-summary">
+                                <span class="vote-high">65% 가능성 높음</span>
+                                <span class="vote-low">35% 터무니없음</span>
+                            </div>
+                            <div class="vote-bar"><div class="vote-bar-fill" style="width: 65%;"></div></div>
+                            <div class="card-footer">
+                                <span>토론 9개</span>
+                                <a href="debate_detail.html" class="btn-outline">토론 보기 →</a>
+                            </div>
+                        </article>
+
+                        <article class="prediction-card" data-category="우주">
+                            <div class="card-meta">
+                                <span class="tag-badge">우주</span>
+                                <span>2050년대 이후</span>
+                            </div>
+                            <h3>인류가 화성에 정착할까?</h3>
+                            <p>화성에 인류가 거주지를 건설하고 본격적인 이주가 시작될 것이라는 예측입니다.</p>
+                            <div class="vote-summary">
+                                <span class="vote-high">61% 가능성 높음</span>
+                                <span class="vote-low">39% 터무니없음</span>
+                            </div>
+                            <div class="vote-bar"><div class="vote-bar-fill" style="width: 61%;"></div></div>
+                            <div class="card-footer">
+                                <span>토론 15개</span>
+                                <a href="debate_detail.html" class="btn-outline">토론 보기 →</a>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer>
+            <div class="footer-inner">
+                <a href="index.html" class="footer-logo">
+                    <div class="logo-icon"></div>
+                    <span class="logo-text">100년의 예측</span>
+                </a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        let selectedCategory = '전체';
+
+        document.querySelectorAll('#categoryFilters .chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#categoryFilters .chip').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedCategory = btn.dataset.category;
+                filterCards();
+            });
+        });
+
+        function filterCards() {
+            const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+            const cards = document.querySelectorAll('.prediction-card');
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const matchCategory = (selectedCategory === '전체') || (card.dataset.category === selectedCategory);
+                const matchKeyword = card.innerText.toLowerCase().includes(keyword);
+                if (matchCategory && matchKeyword) {
+                    card.style.display = 'flex';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            document.getElementById('resultCount').innerText = `총 ${visibleCount}개의 예측이 있어요`;
+        }
+    </script>
+</body>
+</html>

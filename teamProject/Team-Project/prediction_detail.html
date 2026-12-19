@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>예측 상세 - 100년의 예측</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-inner">
+                <div class="wrapper">
+                    <a href="index.html" class="logo">
+                        <div class="logo-icon"></div>
+                        <span class="logo-text">100년의 예측</span>
+                    </a>
+                </div>
+                <ul class="nav">
+                    <li><a href="index.html">홈</a></li>
+                    <li><a href="explore.html" class="active">예측 탐험</a></li>
+                    <li><a href="debates.html">전체 토론</a></li>
+                </ul>
+                <div class="wrapper">
+                    <a href="login.html" class="login">로그인</a>
+                </div>
+            </div>
+        </header>
+
+        <main class="page-main">
+            <a href="explore.html" class="back-link">← 예측 탐험으로 돌아가기</a>
+
+            <section class="pred-detail-top">
+                <div class="pred-summary-card">
+                    <div><span class="tag-badge">기술</span></div>
+                    <h1>AI가 인간의 일자리를 대체할까?</h1>
+                    <p>인공지능의 발전으로 많은 직업이 사라지고, 새로운 일자리가 생길 것이라는 예측입니다.</p>
+                    <div class="vote-summary">
+                        <span id="highText">78% 가능성 높음</span>
+                        <span id="lowText">22% 터무니없음</span>
+                    </div>
+                    <div class="vote-bar">
+                        <div class="vote-bar-fill" id="voteFill" style="width: 78%;"></div>
+                    </div>
+                </div>
+
+                <aside class="pred-info-card">
+                    <div class="section-title">관련 정보</div>
+                    <div>출처: 앞으로 100년, 58p</div>
+                    <div>예측 시기: 21세기 중반</div>
+                    <div>연관 분야: 기술, 경제</div>
+                </aside>
+            </section>
+
+            <section class="pred-content-box">
+                <div class="section-title">책 속 예측 내용</div>
+                <p>인공지능과 로봇 기술의 발전으로 많은 직업이 자동화될 것이며 일부 직업은 완전히 사라질 것이다. 저자는 21세기 중반, AI와 로봇이 단순 노동뿐만 아니라 전문적인 업무까지 대체하면서 전 세계 노동 시장에 거대한 변화를 가져올 것이라고 전망합니다.</p>
+                <ul>
+                    <li>AI와 로봇의 발전으로 직업 시장의 구조가 크게 변화할 것</li>
+                    <li>새로운 직업이 생기는 동시에 기존 직업은 사라질 가능성</li>
+                    <li>이에 따른 사회적, 경제적 불평등이 심화될 수 있음</li>
+                </ul>
+            </section>
+
+            <section class="vote-box">
+                <div class="section-title">독자 투표</div>
+                <div class="section-sub">이 예측의 실현 가능성에 투표해 보세요. (선택 변경 가능)</div>
+                <div class="vote-buttons">
+                    <button type="button" class="vote-btn" id="btnHigh" onclick="castVote('high')">가능성 높음</button>
+                    <button type="button" class="vote-btn" id="btnLow" onclick="castVote('low')">터무니없음</button>
+                </div>
+            </section>
+
+            <section class="related-debates">
+                <div class="section-title">관련 토론장</div>
+
+                <article class="debate-item">
+                    <div class="debate-item-top">
+                        <span class="tag-badge">기술</span>
+                        <span class="status-badge">진행 중</span>
+                    </div>
+                    <h3>AI 시대, 일자리의 미래는?</h3>
+                    <div class="debate-item-bottom">
+                        <span>댓글 642 · 참여 178</span>
+                        <a href="debate_detail.html" class="btn-outline">토론장 바로가기 →</a>
+                    </div>
+                </article>
+
+                <article class="debate-item">
+                    <div class="debate-item-top">
+                        <span class="tag-badge">경제</span>
+                        <span class="status-badge">진행 중</span>
+                    </div>
+                    <h3>AI가 만드는 새로운 직업들</h3>
+                    <div class="debate-item-bottom">
+                        <span>댓글 412 · 참여 121</span>
+                        <a href="debate_detail.html" class="btn-outline">토론장 바로가기 →</a>
+                    </div>
+                </article>
+            </section>
+        </main>
+
+        <footer>
+            <div class="footer-inner">
+                <a href="index.html" class="footer-logo">
+                    <div class="logo-icon"></div>
+                    <span class="logo-text">100년의 예측</span>
+                </a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        let highCount = 78;
+        let lowCount = 22;
+        let myVote = null;
+
+        function castVote(type) {
+            if (myVote === type) return;
+            if (myVote === 'high') highCount--;
+            if (myVote === 'low') lowCount--;
+
+            myVote = type;
+            if (type === 'high') highCount++;
+            if (type === 'low') lowCount++;
+
+            const total = highCount + lowCount;
+            const highPct = Math.round((highCount / total) * 100);
+            const lowPct = 100 - highPct;
+
+            document.getElementById('highText').innerText = `${highPct}% 가능성 높음`;
+            document.getElementById('lowText').innerText = `${lowPct}% 터무니없음`;
+            document.getElementById('voteFill').style.width = `${highPct}%`;
+
+            document.getElementById('btnHigh').classList.toggle('selected', type === 'high');
+            document.getElementById('btnLow').classList.toggle('selected', type === 'low');
+        }
+    </script>
+</body>
+</html>
