@@ -1,5 +1,11 @@
 # 응용프로그래밍개발 3조 프로젝트
 
+## 100년의 예측 실행 방법
+
+저장소 루트의 `pom.xml`을 Eclipse에서 **Existing Maven Projects**로 가져옵니다.
+Oracle 초기화, 관리자 지정, Tomcat 버전 선택 및 실행 절차는 [실행 안내](SETUP.md)를 참고하세요.
+기존 화면은 `src/main/webapp`으로 옮겼습니다. 시작 화면은 `index.jsp`입니다.
+
 ---
 
 # 팀 프로젝트 GitHub 사용법
