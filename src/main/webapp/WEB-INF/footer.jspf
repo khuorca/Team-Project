@@ -1,0 +1,6 @@
+<%@ page pageEncoding="UTF-8" %>
+    <footer><a href="index.jsp" class="footer-logo"><span class="logo-icon"></span>100년의 예측</a><small>《앞으로 100년》 독서 토론 · 응용프로그래밍개발 3조</small></footer>
+</div>
+<div id="notice" role="status" hidden></div>
+</body>
+</html>

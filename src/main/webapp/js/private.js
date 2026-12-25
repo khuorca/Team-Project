@@ -60,14 +60,15 @@ export function strategy(did,side) {
     const round=Math.min(5,speeches.length+1)
     const turn=round===5?!speeches.some(s=>s.round_no===5&&s.side_no===side):side===(round%2?1:2)
     const agendaLink=a=>link('agenda/'+a.id,a.title+' · '+db.posts.filter(p=>p.aid===a.id).length+'개 글 →')
-    return back('debate/'+did,d.title)+heading(sideName(side)+' 측 전략실',`<p>팀원 ${members.length}명 · 안건 ${agendas.length}개 · ${active?'진행 중':'토론 종료'}</p><small>${members.map(u=>esc(u.nickname)+(u.grade==='leader'?' (팀장)':'')).join(', ')}</small>`)+
+    const nav=`<nav class="team-nav"><strong>전략실</strong>${['팀원 및 승인','회의 안건','핵심 정리','보관 자료','최종 전략'].map((name,i)=>`<a href="#team-${i}">${name}</a>`).join('')}</nav>`
+    return back('debate/'+did,d.title)+`<div class="team-layout">${nav}<div class="stack" id="team-0">`+heading(sideName(side)+' 측 전략실',`<p>팀원 ${members.length}명 · 안건 ${agendas.length}개 · ${active?'진행 중':'토론 종료'}</p><small>${members.map(u=>esc(u.nickname)+(u.grade==='leader'?' (팀장)':'')).join(', ')}</small>`)+
         (lead&&active?panel('가입 신청',list(users.filter(u=>u.grade==='waiting'),u=>`<div class="toolbar">${esc(u.nickname)} ${form('accept',{...args,target:u.member_id},'가입 승인')}${form('deny',{...args,target:u.member_id},'거절')}</div>`)):'')+
-        `<div class="prediction-grid">${panel('회의 안건',list(agendas.filter(a=>a.state==='open'),agendaLink)+
+        `<div class="prediction-grid" id="team-1">${panel('회의 안건',list(agendas.filter(a=>a.state==='open'),agendaLink)+
         (active?form('agenda',args,lead?'안건 등록':'안건 승인 요청',field('title','새 안건')):''))}
         ${panel('승인 대기',list(agendas.filter(a=>a.state==='pending'),a=>`<div class="toolbar">${esc(a.title)} · ${esc(a.nickname)} ${lead&&active?form('openAgenda',{...args,aid:a.id},'안건 승인'):''}</div>`))}
-        ${panel('핵심 정리',list(posts,p=>link('post/'+p.id,p.title)))}
-        ${panel('보관 자료',list(agendas.filter(a=>a.state==='archived'),agendaLink))}</div>`+
-        (active?panel('최종 전략 · '+round+'차 '+labels[round],lead&&turn?form('speak',{...args,round},'공식 발언 제출',body('공개할 최종 전략'),'debate/'+did,'제출 즉시 공개되며 수정할 수 없습니다. 제출할까요?'):'해당 차례의 팀장이 공식 발언을 제출합니다.'):'')
+        <div id="team-2">${panel('핵심 정리',list(posts,p=>link('post/'+p.id,p.title)))}</div>
+        <div id="team-3">${panel('보관 자료',list(agendas.filter(a=>a.state==='archived'),agendaLink))}</div></div><div id="team-4">`+
+        (active?panel('최종 전략 · '+round+'차 '+labels[round],lead&&turn?form('speak',{...args,round},'공식 발언 제출',body('공개할 최종 전략'),'debate/'+did,'제출 즉시 공개되며 수정할 수 없습니다. 제출할까요?'):'해당 차례의 팀장이 공식 발언을 제출합니다.'):'토론 종료')+'</div></div></div>'
 }
 export function agenda(id) {
     const a=db.agendas.find(r=>r.id===id&&r.state!=='pending')

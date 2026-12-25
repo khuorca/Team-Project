@@ -1,33 +1,20 @@
-<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
-<%
-    response.setHeader("Cache-Control","no-store");
-    if(session.getAttribute("csrf")==null)
-        session.setAttribute("csrf",java.util.UUID.randomUUID().toString());
-%>
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="csrf" content="${sessionScope.csrf}">
-    <title>100년의 예측</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/pages.css">
-    <link rel="stylesheet" href="css/site.css">
-    <script type="module" src="js/app.js"></script>
-</head>
-<body>
-<div class="container">
-    <header>
-        <div class="header-inner">
-            <div class="wrapper"><a href="#home" class="logo"><span class="logo-icon"></span><span class="logo-text">100년의 예측</span></a></div>
-            <nav class="nav"><a href="#home">홈</a><a href="#explore">예측 탐험</a><a href="#debates">전체 토론</a></nav>
-            <div class="wrapper" id="account"></div>
-        </div>
-    </header>
-    <main class="page-main" id="view" tabindex="-1">데이터를 불러오고 있습니다…</main>
-    <footer><a href="#home" class="footer-logo"><span class="logo-icon"></span>100년의 예측</a><small>《앞으로 100년》 독서 토론 · 응용프로그래밍개발 3조</small></footer>
-</div>
-<div id="notice" role="status" hidden></div>
-</body>
-</html>
+<%@ page pageEncoding="UTF-8" %>
+<%@ include file="WEB-INF/header.jspf" %>
+<main id="view" class="home" data-page="home" tabindex="-1">
+    <section class="main-slide">
+        <div><h1>100년 후,<br>우리가 마주할 미래는?</h1>
+        <p>《앞으로 100년》의 예측을 읽고<br>지금의 현실과 비교하며 함께 토론해 보세요.</p>
+        <a href="explore.jsp" class="h-pre">예측 탐험하기 <span>→</span></a></div>
+        <img src="images/atlas.png" alt="펼친 책 위에 떠 있는 지구">
+    </section>
+    <section class="featured">
+        <div class="toolbar"><h2>인기 예측</h2><a class="more" href="explore.jsp">더보기 ›</a></div>
+        <div id="featuredPredictions" class="cards"></div>
+    </section>
+    <section class="featured">
+        <div class="toolbar"><h2>인기 토론</h2><a class="more" href="debates.jsp">더보기 ›</a></div>
+        <div id="featuredDebates" class="compact"></div>
+    </section>
+    <%@ include file="WEB-INF/invitation.jspf" %>
+</main>
+<%@ include file="WEB-INF/footer.jspf" %>

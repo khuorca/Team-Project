@@ -1,4 +1,9 @@
-package team;
+package controller;
+
+import dao.Store;
+import service.Actions;
+import dto.ApiResult;
+import util.Database;
 
 import com.google.gson.Gson;
 import java.sql.*;
@@ -7,13 +12,10 @@ import java.util.logging.*;
 
 final class Api {
     private static final Gson GSON=new Gson();
-    int status=200;
-    int uid;
-    String json;
 
-    static Api call(int uid,boolean post,Map<String,String> fields) {
-        Api result=new Api();
-        try(Connection c=Store.connect()) {
+    static ApiResult call(int uid,boolean post,Map<String,String> fields) {
+        ApiResult result=new ApiResult();
+        try(Connection c=Database.connect()) {
             c.setAutoCommit(false);
             Store store=new Store(c);
             try {
@@ -40,8 +42,4 @@ final class Api {
         return result;
     }
 
-    private void error(int status,String message) {
-        this.status=status;
-        this.json=GSON.toJson(Map.of("error",message));
-    }
 }

@@ -1,3 +1,4 @@
+import {current,query,url} from './paths.js'
 import {state,link,form,mine,admin,panel,esc} from './ui.js'
 import {home,browse,bindBrowse,detail,room,speech,request} from './public.js'
 import {auth,my,manage,edit,strategy,agenda,post} from './private.js'
@@ -5,7 +6,7 @@ import {auth,my,manage,edit,strategy,agenda,post} from './private.js'
 const view=document.querySelector('#view')
 const routes={home,explore:()=>browse(true),debates:()=>browse(false),prediction:detail,
     debate:room,speech,request,login:()=>auth(false),signup:()=>auth(true),my,admin:manage,edit,strategy,agenda,post}
-let returnTo='home',timer,loaded=false,busy=false,revision=0
+let timer,loaded=false,busy=false,revision=0
 
 function notice(text) {
     const box=document.querySelector('#notice')
@@ -15,22 +16,21 @@ function notice(text) {
     timer=setTimeout(()=>box.hidden=true,4500)
 }
 function render() {
-    const path=location.hash.slice(1)||'home'
+    const path=current
     const [page,...params]=path.split('/')
     const guest=['login','signup'].includes(page)
-    if(!guest) returnTo=path
     if(!mine()&&['request','my','admin','edit','strategy','agenda','post'].includes(page)) {
-        location.replace('#login')
+        location.replace(url('login'))
         return
     }
-    if(guest&&mine()) { location.replace('#my');return }
+    if(guest&&mine()) { location.replace(url('my'));return }
     document.querySelector('#account').innerHTML=mine()?
         (admin()?link('admin','관리자',''):'')+link('my','마이페이지','')+form('logout',{},'로그아웃'):link('login','로그인','login')
     const active=page==='prediction'?'explore':['debate','speech','request','strategy','agenda','post'].includes(page)?'debates':page
-    document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+active))
+    document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')===url(active)))
     view.className=guest?'login-page-main':page==='home'?'home':'page-main'
     const content=Object.hasOwn(routes,page)&&params.every(x=>/^\d+$/.test(x))?routes[page](...params.map(Number)):null
-    view.innerHTML=content||panel('페이지를 찾을 수 없거나 접근 권한이 없습니다.',link('home','홈으로'))
+    if(page!=='home') view.innerHTML=content||panel('페이지를 찾을 수 없거나 접근 권한이 없습니다.',link('home','홈으로'))
     if(page==='explore'||page==='debates') bindBrowse(page==='explore')
     document.title=(view.querySelector('h1')?.innerText.replace('\n',' ')||'독서 토론')+' · 100년의 예측'
 }
@@ -75,22 +75,16 @@ document.addEventListener('submit',async e=>{
         if(action==='logout') {
             document.querySelector('#account').replaceChildren()
             view.replaceChildren()
-            history.replaceState(null,'','#home')
-            location.reload()
+            location.replace(url('home'))
             return
         }
-        const next=['login','signup'].includes(action)?returnTo:f.dataset.next
-        if(next) history.replaceState(null,'','#'+next)
+        const next=['login','signup'].includes(action)?query.get('next')||'home':f.dataset.next
+        if(next) { location.assign(url(next));return }
         await load()
-        if(next) scrollTo(0,0)
         if(loaded) notice(({login:'로그인했습니다.',signup:'가입을 완료했습니다.',request:'개설을 신청했습니다.',speak:'공식 발언을 공개했습니다.'})[action]||'처리했습니다.')
     } catch(error) { notice(error.message) }
     finally { busy=false;f.querySelector('button').disabled=false }
 })
-window.addEventListener('hashchange',async ()=>{
-    if(loaded) await load()
-    scrollTo(0,0)
-    view.focus({preventScroll:true})
-})
+if(view.dataset.page==='home'&&location.hash.length>1) location.replace(url(location.hash.slice(1)))
 window.addEventListener('pageshow',e=>{if(e.persisted) location.reload()})
 load()

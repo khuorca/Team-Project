@@ -1,7 +1,8 @@
-package team;
+package controller;
+import dto.ApiResult;
 
-import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.*;
+import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.*;
 import java.io.IOException;
 import java.util.*;
 
@@ -23,7 +24,7 @@ public class ApiServlet extends HttpServlet {
         Map<String,String> fields=new HashMap<>();
         req.getParameterMap().forEach((k,v)->fields.put(k,v[0]));
         Integer user=(Integer)session.getAttribute("user");
-        Api result=Api.call(user==null?0:user,post,fields);
+        ApiResult result=Api.call(user==null?0:user,post,fields);
         if(result.status==200 && post) {
             if("logout".equals(fields.get("action"))) {
                 session.invalidate();

@@ -1,4 +1,4 @@
-package team;
+package dao;
 
 import java.sql.*;
 import java.util.*;
@@ -7,28 +7,17 @@ public final class Store {
     private final Connection db;
     public Store(Connection db) { this.db = db; }
 
-    public static Connection connect() throws Exception {
-        Class.forName("oracle.jdbc.OracleDriver");
-        return DriverManager.getConnection(config("DB_URL"),config("DB_USER"),config("DB_PASSWORD"));
-    }
-
-    private static String config(String key) {
-        String value = System.getenv(key);
-        if (value == null || value.isBlank()) throw new IllegalStateException(key+" is required");
-        return value;
-    }
-
     private PreparedStatement prepare(String sql, Object... args) throws SQLException {
         PreparedStatement ps = db.prepareStatement(sql);
         for (int i=0; i<args.length; i++) ps.setObject(i+1,args[i]);
         return ps;
     }
 
-    int run(String sql,Object... args) throws SQLException {
+    public int run(String sql,Object... args) throws SQLException {
         try (PreparedStatement ps=prepare(sql,args)) { return ps.executeUpdate(); }
     }
 
-    List<Map<String,Object>> rows(String sql,Object... args) throws SQLException {
+    public List<Map<String,Object>> rows(String sql,Object... args) throws SQLException {
         List<Map<String,Object>> result=new ArrayList<>();
         try (PreparedStatement ps=prepare(sql,args); ResultSet rs=ps.executeQuery()) {
             ResultSetMetaData meta=rs.getMetaData();
@@ -46,17 +35,17 @@ public final class Store {
         return result;
     }
 
-    Map<String,Object> one(String sql,Object... args) throws SQLException {
+    public Map<String,Object> one(String sql,Object... args) throws SQLException {
         List<Map<String,Object>> list=rows(sql,args);
         if(list.isEmpty()) throw new IllegalArgumentException("대상을 찾을 수 없거나 권한이 없습니다.");
         return list.get(0);
     }
 
-    int number(String sql,Object... args) throws SQLException {
+    public int number(String sql,Object... args) throws SQLException {
         return (int)one(sql,args).values().iterator().next();
     }
 
-    int next() throws SQLException { return number("SELECT future_seq.NEXTVAL FROM dual"); }
+    public int next() throws SQLException { return number("SELECT future_seq.NEXTVAL FROM dual"); }
 
     public Map<String,Object> snapshot(int uid) throws SQLException {
         Map<String,Object> out=new LinkedHashMap<>();

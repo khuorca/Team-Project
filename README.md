@@ -2,9 +2,10 @@
 
 ## 100년의 예측 실행 방법
 
-저장소 루트의 `pom.xml`을 Eclipse에서 **Existing Maven Projects**로 가져옵니다.
+Eclipse의 **Existing Projects into Workspace**에서 Dynamic Web Project로 가져옵니다.
+기본 설정은 Tomcat 9입니다. 10.1은 가져오기 전에 `tools/Select-Tomcat.ps1`로 전환하거나 10.1용 ZIP을 사용하세요.
 Oracle 초기화, 관리자 지정, Tomcat 버전 선택 및 실행 절차는 [실행 안내](SETUP.md)를 참고하세요.
-기존 화면은 `src/main/webapp`으로 옮겼습니다. 시작 화면은 `index.jsp`입니다.
+시작 화면은 `src/main/webapp/index.jsp`입니다. Maven은 별도 자동 테스트에만 사용해도 됩니다.
 
 ---
 

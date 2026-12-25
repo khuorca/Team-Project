@@ -1,4 +1,6 @@
-package team;
+package service;
+
+import dao.Store;
 
 import java.security.*;
 import java.sql.*;

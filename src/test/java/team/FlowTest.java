@@ -1,4 +1,6 @@
 package team;
+import dao.Store;
+import service.Actions;
 
 import org.junit.jupiter.api.Test;
 import org.h2.tools.RunScript;
@@ -25,8 +27,16 @@ class FlowTest {
             for(String name:List.of("01_schema","02_seed"))
                 try(var reader=Files.newBufferedReader(Path.of("sql",name+".sql"))) { RunScript.execute(c,reader); }
             db=new Store(c);
-            assertEquals(5,count(0,"predictions"));
+            assertEquals(2,count(0,"predictions"));
+            assertEquals(0,count(0,"remarks"));
+            assertEquals(0,count(0,"speeches"));
+            assertEquals(0,db.number("SELECT COUNT(*) FROM prediction_votes"));
+            assertEquals(0,db.number("SELECT COUNT(*) FROM debate_votes"));
+            assertEquals(0,db.number("SELECT COUNT(*) FROM likes_debate"));
             int a=signup("alice"),b=signup("bob"),m=signup("member");
+            act(a,"join","did","2","side","1");
+            act(b,"join","did","2","side","2");
+            assertEquals(2,db.number("SELECT COUNT(*) FROM teams WHERE did=2 AND grade='leader'"));
             assertEquals(a,act(0,"login","login","alice","password","test-only"));
             assertThrows(IllegalArgumentException.class,()->act(0,"vote","pid","1","side","1"));
             act(a,"vote","pid","1","side","1");
@@ -34,9 +44,21 @@ class FlowTest {
             assertEquals(2,db.number("SELECT choice FROM prediction_votes WHERE pid=1 AND member_id=?",a));
             act(a,"request","pid","1","title","question","body","topic","side","1");
             String d=""+db.number("SELECT MAX(id) FROM debates");
-            assertEquals(4,count(0,"debates"));
+            assertEquals(2,count(0,"debates"));
             assertThrows(IllegalArgumentException.class,()->act(a,"approve","did",d));
             db.run("UPDATE members SET is_admin=1 WHERE id=?",b);
+            String[] extra={"pid","0","title","새 주제","category","새 분야","year","2040","body","독서 기록"};
+            assertThrows(IllegalArgumentException.class,()->act(m,"prediction",extra));
+            act(b,"prediction",extra);
+            assertEquals(3,count(0,"predictions"));
+            String pid=""+db.number("SELECT MAX(id) FROM predictions");
+            act(m,"request","pid",pid,"title","새 토론","body","소개","side","2");
+            String added=""+db.number("SELECT MAX(id) FROM debates");
+            assertEquals(2,count(0,"debates"));
+            act(b,"approve","did",added);
+            assertEquals(3,count(0,"debates"));
+            act(b,"deletePrediction","pid",pid);
+            assertEquals(2,count(0,"debates"));
             act(b,"approve","did",d);
             act(b,"join","did",d,"side","2");
             act(m,"join","did",d,"side","1");
@@ -59,7 +81,7 @@ class FlowTest {
             act(m,"remark","did",d,"round","1","side","1","body","good");
             act(b,"deletePrediction","pid","1");
             assertEquals(0,count(a,"posts"));
-            assertEquals(1,count(0,"remarks"));
+            assertEquals(0,count(0,"remarks"));
         }
     }
 }

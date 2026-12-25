@@ -1,12 +1,8 @@
-import {state as db,esc,date,link,sideName,labels,heading,panel,list,field,body,select,form,back,login,mine,admin,publicDebates,prediction,debate,comments,total,score,popular,ballot,debateCard,predCard} from './ui.js'
+import {state as db,esc,date,link,sideName,labels,heading,panel,list,field,body,select,form,back,login,mine,admin,publicDebates,prediction,debate,comments,total,score,popular,ballot,debateCard,predCard,art,compact,bars} from './ui.js'
 
 export function home() {
-    const feature=(title,path,items)=>`<section class="stack"><div class="toolbar"><h2 class="popular-item-title">${title}</h2>${link(path,'더보기 →','more')}</div>${items}</section>`
-    return `<section class="main-slide"><h1>100년 후,<br>우리가 마주할 미래는?</h1>
-        <div class="slide-text">《앞으로 100년》과 함께하는<br>토론의 장에 오신 것을 환영합니다.</div>
-        ${link('explore','예측 탐험하기 →','h-pre')}<div class="globe" aria-hidden="true"><i></i><i></i><i></i></div></section>
-        <div class="main-contents">${feature('인기 예측','explore',list(popular(db.predictions,total).slice(0,2),predCard))}
-        ${feature('인기 토론','debates',list(popular(publicDebates(),score).slice(0,2),debateCard))}</div>`
+    document.querySelector('#featuredPredictions').innerHTML=list(popular(db.predictions,total).slice(0,3),predCard)
+    document.querySelector('#featuredDebates').innerHTML=list(popular(publicDebates(),score).slice(0,3),compact)
 }
 
 const filters={explore:{},debates:{}}
@@ -14,15 +10,17 @@ const decade=p=>p.target_year>=2050?'2050년대 이후':Math.floor(p.target_year
 export function browse(isPred) {
     const f=filters[isPred?'explore':'debates']
     const chips=(key,name,options)=>`<div class="filter-group"><div class="filter-label">${name}</div><div class="filter-chips">${['',...new Set(options)].map(v=>`<button class="chip ${(f[key]||'')===v?'active':''}" data-key="${key}" data-value="${esc(v)}">${esc(v||'전체')}</button>`).join('')}</div></div>`
+    const items=publicDebates()
+    const stats=`<div class="stats-row">${[['전체 토론',items.length],['진행 중',items.filter(d=>d.state==='open').length],['전체 댓글',db.remarks.length]].map(([name,n])=>`<div class="stat-box">${name}<strong>${n}</strong></div>`).join('')}</div>`
     return `<section class="explore-hero"><h1>${isPred?'책 속 미래 예측을 탐험해보세요':'전체 토론장'}</h1>
         <p>《앞으로 100년》이 예측한 미래를 탐색하고, 현실과 비교하며 토론에 참여해보세요.</p>
-        <form id="search" class="search-bar"><input type="search" aria-label="검색어" placeholder="제목이나 내용을 검색하세요" value="${esc(f.q)}"><button>검색</button></form></section>
+        <form id="search" class="search-bar"><input type="search" aria-label="검색어" placeholder="제목이나 내용을 검색하세요" value="${esc(f.q)}"><button>검색</button></form>${isPred?'':link('request','+ 토론 등록','h-pre')}</section>${isPred?'':stats}
         <div class="explore-layout"><aside class="filter-box"><h2>필터</h2>
         ${chips('cat','분야별',db.predictions.map(p=>p.category))}
-        ${isPred?chips('year','연도별',db.predictions.map(decade).sort()):chips('phase','진행 상태',['진행 중','종료'])}</aside>
+        ${isPred?chips('year','연도별',db.predictions.map(decade).sort()):chips('phase','진행 상태',['진행 중','종료'])}<button type="button" class="reset">필터 초기화</button></aside>
         <section class="explore-results"><div class="toolbar"><span id="count"></span>
         <select id="sort" class="sort-select" aria-label="정렬 기준"><option>인기순</option><option ${f.latest?'selected':''}>최신순</option></select>
-        ${isPred?'':link('request','+ 토론 등록')}</div><div id="results" class="${isPred?'prediction-grid':'debate-list'}"></div></section></div>`
+        ${isPred?'<button class="toggle" aria-pressed="false">목록 보기</button>':''}</div><div id="results" class="${isPred?'cards':'debate-list'}"></div></section></div>`
 }
 export function bindBrowse(isPred) {
     const f=filters[isPred?'explore':'debates']
@@ -39,6 +37,16 @@ export function bindBrowse(isPred) {
     document.querySelector('#search').onsubmit=e=>{e.preventDefault();update()}
     document.querySelector('#search input').oninput=e=>{f.q=e.target.value;update()}
     document.querySelector('#sort').onchange=e=>{f.latest=e.target.selectedIndex===1;update()}
+    document.querySelector('.reset').onclick=()=>{
+        filters[isPred?'explore':'debates']={}
+        document.querySelector('#view').innerHTML=browse(isPred)
+        bindBrowse(isPred)
+    }
+    if(isPred) document.querySelector('.toggle').onclick=({currentTarget:btn})=>{
+        const on=document.querySelector('#results').classList.toggle('single')
+        btn.setAttribute('aria-pressed',on)
+        btn.textContent=on?'카드 보기':'목록 보기'
+    }
     document.querySelectorAll('.chip').forEach(btn=>btn.onclick=()=>{
         f[btn.dataset.key]=btn.dataset.value
         for(const b of btn.parentElement.children) b.classList.toggle('active',b===btn)
@@ -51,10 +59,14 @@ export function detail(id) {
     const p=prediction(id)
     if(!p) return
     const related=publicDebates().filter(d=>d.pid===id)
-    return back('explore','예측 탐험')+`<div class="pred-detail-top">
-        <section class="pred-summary-card"><small>${esc(p.category)} · ${p.target_year}년${p.id<1000?' · 시연용 예시':''}</small><h1>${esc(p.title)}</h1>
-        <h2 class="section-title">책 속 예측</h2><p class="prose">${esc(p.body)}</p></section>${ballot(p,true)}</div>
-        <div class="toolbar"><h2>관련 토론장 ${related.length}</h2>${link('request/'+id,'+ 토론장 개설 신청')}</div>${list(related,debateCard)}`
+    return back('explore','예측 탐험')+`<div class="pred-detail-top">${art(p)}
+        <section class="pred-summary-card"><span class="tag-badge">${esc(p.category)}</span><h1>${esc(p.title)}</h1>
+        ${bars(p,true)}</section>
+        ${panel('콘텐츠 정보',`<p>도서　《앞으로 100년》</p><p>예측 시기　${p.target_year}년</p><p>관련 토론　${related.length}개</p>`)}</div>
+        <div class="debate-layout"><div class="debate-steps">
+        ${panel('책 속 예측',`<p class="prose">${esc(p.body)}</p>`)}
+        ${ballot(p,true)}</div>
+        <aside class="stack"><div class="toolbar"><h2>관련 토론장</h2>${link('request/'+id,'+ 토론장 개설 신청')}</div>${list(related,debateCard)}</aside></div>`
 }
 
 export function request(id) {
