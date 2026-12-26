@@ -1,0 +1,85 @@
+/* 상세 화면, 전략실, 계정 관리 */
+.pred-detail-top { display:grid; grid-template-columns:minmax(160px,23%) 1fr minmax(230px,26%); padding:28px; gap:30px; align-items:center; }
+.pred-detail-top .art { aspect-ratio:1; }
+.pred-detail-top .step-card { background:#ffffffc9; font-size:14px; }
+.debate-layout { display:grid; grid-template-columns:1.85fr 1fr; gap:22px; align-items:start; }
+.debate-header-card { border:0; padding:32px; }
+[data-page=debate] .debate-header-card { background:#183f35; color:white; }
+[data-page=debate] .debate-header-card p,[data-page=debate] .debate-header-card small { color:#e2f1de; }
+[data-page=debate] .debate-steps { position:relative; padding-left:22px; }
+[data-page=debate] .debate-steps:before { content:""; position:absolute; top:56px; bottom:46px; left:4px; width:2px; background:#cbd9ce; }
+[data-page=debate] .debate-steps .step-card { position:relative; }
+[data-page=debate] .debate-steps .step-card:before { content:""; position:absolute; left:-24px; top:26px; width:12px; height:12px; border-radius:50%; background:var(--green); box-shadow:0 0 0 4px var(--paper); }
+[data-page=debate] .step-card .stack:nth-child(3) { border-top:1px solid var(--line); padding-top:14px; }
+.vote-buttons { display:flex; gap:10px; }
+.vote-buttons form,.vote-buttons button { flex:1; }
+.vote-buttons form:last-child button { color:var(--red); border-color:#efd9ca; }
+.vote-buttons form:last-child button:hover { background:#fff1e9; }
+.comment-item { background:#f6f7f2; border-radius:10px; padding:14px; gap:6px; }
+.prediction-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+.login-page-main { display:grid; place-items:center; padding:42px 0; background:radial-gradient(ellipse at center,#f1ebd5,transparent 65%); }
+.login-box { width:min(420px,100%); padding:32px; box-shadow:0 10px 28px #1b3e2810; }
+.login-title,.login-sub { text-align:center; }
+.login-sub { color:var(--muted); font-size:14px; }
+.login-links { display:flex; justify-content:space-between; border-top:1px solid var(--line); padding-top:16px; font-size:14px; }
+.form-group { gap:6px; font-size:14px; font-weight:600; }
+.form-group>* { width:100%; }
+[data-page=request],[data-page=edit] { max-width:720px; margin:auto; }
+details { border-top:1px solid var(--line); padding:12px 0; }
+summary { font-weight:bold; margin-bottom:10px; }
+.team-layout { display:grid; grid-template-columns:200px 1fr; gap:22px; align-items:start; }
+.team-nav { position:sticky; top:16px; gap:6px; padding:14px; }
+.team-nav strong { padding:10px; font-size:20px; }
+.team-nav a { padding:9px 12px; border-radius:8px; font-size:14px; }
+.team-nav a:hover { background:var(--leaf); }
+.team-layout [id] { scroll-margin-top:20px; }
+.team-quote,.file-version { background:var(--leaf); border-radius:10px; padding:14px; overflow-wrap:anywhere; }
+.team-quote { margin:0; border-left:3px solid var(--green); }
+.team-quote .prose { max-height:12em; overflow:auto; }
+.file-version { gap:4px; margin-top:6px; }
+.file-version a { color:var(--green); font-weight:600; }
+.team-poll + .team-poll { padding-top:14px; border-top:1px solid var(--line); }
+.team-poll .vote-buttons { flex-wrap:wrap; }
+.form-group select,.form-group input[type=file] { max-width:100%; min-width:0; }
+.team-layout .stack,.team-layout .step-card { min-width:0; overflow-wrap:anywhere; }
+details[open] > .login-form { margin-top:14px; }
+[data-action^=delete] button,[data-action^=remove] button { color:var(--red); }
+[data-action^=delete] button:hover,[data-action^=remove] button:hover { color:white; background:var(--red); }
+@media(max-width:800px) {
+    .debate-layout,.team-layout,.prediction-grid { grid-template-columns:1fr; }
+    .team-nav { flex-direction:row; flex-wrap:wrap; position:static; align-items:center; padding:8px; }
+    .team-nav a { padding:6px; }
+    .pred-detail-top { grid-template-columns:28% 1fr; padding:16px; gap:16px; }
+    .pred-detail-top .step-card { grid-column:1/-1; gap:4px; }
+    .pred-summary-card h1 { font-size:22px; }
+    .debate-header-card,.login-box { padding:20px; }
+}
+
+@keyframes settle {
+    from { opacity:0; translate:0 8px; }
+    to { opacity:1; translate:0 0; }
+}
+@keyframes atlas-in {
+    from { opacity:0; transform:translateY(10px) rotate(-1deg) scale(.98); }
+    to { opacity:1; transform:none; }
+}
+@media (prefers-reduced-motion:no-preference) {
+    .main-slide > div,.explore-hero,.login-box { animation:settle .35s ease-out; }
+    .main-slide img { animation:atlas-in .55s ease-out; }
+    #notice:not([hidden]) { animation:settle .2s ease-out; }
+    .prediction-card,.row,.debate-item {
+        transition:translate .2s ease-out,box-shadow .2s,border-color .2s;
+    }
+    .h-pre span { transition:translate .2s ease-out; }
+    button,.btn-outline,.login,.h-pre,.nav a,.more {
+        transition:background-color .18s,color .18s,border-color .18s,scale .12s;
+    }
+    :is(button:enabled,.btn-outline,.login,.h-pre):active { scale:.97; }
+    @media (hover:hover) and (pointer:fine) {
+        :is(.prediction-card,.row,.debate-item):hover { translate:0 -3px; }
+        .h-pre:hover span { translate:4px 0; }
+    }
+}
+@media (prefers-reduced-motion:reduce) {
+    .prediction-card,.row,.debate-item { transition:none; }
+}

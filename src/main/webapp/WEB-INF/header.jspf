@@ -1,0 +1,27 @@
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%
+    response.setHeader("Cache-Control","no-store");
+    if(session.getAttribute("csrf")==null)
+        session.setAttribute("csrf",java.util.UUID.randomUUID().toString());
+%>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="csrf" content="${sessionScope.csrf}">
+    <title>100년의 예측</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/pages.css">
+    <link rel="stylesheet" href="css/site.css">
+    <script type="module" src="js/app.js?v=login3"></script>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="header-inner">
+            <div class="wrapper"><a href="index.jsp" class="logo"><span class="logo-icon"></span><span class="logo-text">100년의 예측</span></a></div>
+            <nav class="nav"><a href="index.jsp">홈</a><a href="explore.jsp">예측 탐험</a><a href="debates.jsp">전체 토론</a></nav>
+            <div class="wrapper" id="account"></div>
+        </div>
+    </header>

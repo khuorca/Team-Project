@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "tasks": [{
+    "label": "100년의 예측 실행",
+    "type": "process",
+    "command": "powershell.exe",
+    "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/tools/Run-Local.ps1"],
+    "group": {"kind": "build", "isDefault": true},
+    "presentation": {"reveal": "always", "panel": "dedicated"},
+    "problemMatcher": []
+  }]
+}

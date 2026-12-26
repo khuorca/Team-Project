@@ -1,0 +1,67 @@
+/* 공통 색과 레이아웃 */
+:root {
+    --ink:#192d27; --muted:#606c65; --green:#195d48; --hover:#114333;
+    --line:#e0e5dd; --leaf:#e5f0e8; --paper:#fafaf6; --amber:#cc792b;
+    --red:#a54c32; --surface:white; --radius:14px;
+}
+* { box-sizing:border-box; margin:0; padding:0; min-width:0; }
+body,button,input,textarea,select { font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif; color:var(--ink); font-size:15px; }
+body { line-height:1.6; word-break:keep-all; overflow-wrap:anywhere; background:var(--paper); letter-spacing:-.025em; }
+button,summary,select { cursor:pointer; }
+button,select,input,textarea { background:#fff; border:1px solid #d6ded6; border-radius:9px; padding:10px 14px; }
+input,textarea { width:100%; }
+textarea { resize:vertical; line-height:1.65; }
+button:disabled { opacity:.5; }
+a { color:inherit; text-decoration:none; }
+a:hover,summary:hover { color:var(--green); }
+h1,h2,h3 { line-height:1.38; letter-spacing:-.045em; }
+h1 { font-size:clamp(25px,3vw,34px); }
+h2 { font-size:22px; }
+h3 { font-size:18px; }
+p { color:#47574e; }
+small,.empty,.more,.back-link { color:var(--muted); font-size:13px; }
+.more { font-weight:600; white-space:nowrap; }
+.prose { white-space:pre-wrap; line-height:1.9; font-size:16px; }
+:focus-visible { outline:3px solid #cc882c; outline-offset:3px; }
+.container { width:min(1200px,94%); margin:auto; }
+header { background:white; box-shadow:0 0 0 100vmax white; clip-path:inset(0 -100vmax); border-bottom:1px solid var(--line); }
+.header-inner, .wrapper,.logo,.nav,footer,.footer-logo,.toolbar,.card-meta,.card-footer,.vote-summary,.invitation { display:flex; align-items:center; }
+.header-inner { min-height:74px; }
+.wrapper { flex:1; gap:14px; font-size:14px; font-weight:600; }
+.wrapper:last-child { justify-content:flex-end; }
+.logo,.footer-logo { gap:10px; color:var(--ink); font-size:21px; font-weight:800; letter-spacing:-1px; }
+.logo-icon { display:inline-block; width:38px; height:38px; background:center/contain no-repeat url('../images/book.svg'); }
+.nav { gap:34px; align-self:stretch; }
+.nav a { display:grid; align-items:center; height:100%; font-weight:600; font-size:16px; border-block:3px solid transparent; }
+.nav .active { border-bottom-color:var(--green); color:var(--green); }
+footer { justify-content:space-between; gap:14px; border-top:1px solid var(--line); margin-top:38px; padding:24px 0 40px; }
+.footer-logo { font-size:17px; }
+.footer-logo .logo-icon { width:29px; }
+main { min-height:64vh; }
+.page-main,.stack,.step-card,.debate-header-card,.debate-steps,.login-box,.login-form,.form-group,.comment-item,.explore-results,.debate-list,.debate-item,.prediction-card,.pred-summary-card,.team-nav { display:flex; flex-direction:column; gap:14px; }
+.page-main { padding:30px 0; gap:22px; }
+.toolbar,.card-meta,.card-footer,.vote-summary { justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.btn-outline,.h-pre,.login,.login-submit-btn { display:inline-flex; gap:18px; align-items:center; justify-content:center; background:var(--green); color:white; border:1px solid transparent; border-radius:9px; padding:9px 17px; font-size:14px; font-weight:600; width:fit-content; }
+.h-pre { padding:11px 22px; border-radius:24px; }
+.login { padding:8px 21px; }
+.btn-outline { background:var(--surface); border-color:#cbd9ce; color:var(--green); padding:7px 13px; }
+.btn-outline:hover,.h-pre:hover,.login:hover,.login-submit-btn:hover { background:var(--hover); color:white; }
+.inline { display:inline-flex; }
+.login-submit-btn { width:100%; padding:12px; }
+.step-card,.debate-item,.prediction-card,.login-box,.filter-box,.team-nav,.debate-header-card,.stat-box { background:white; border:1px solid var(--line); border-radius:var(--radius); padding:22px; }
+.section-title { font-size:18px; }
+.tag-badge { background:var(--leaf); color:var(--green); border-radius:6px; padding:3px 8px; font-size:12px; line-height:1.6; font-weight:700; width:fit-content; }
+#notice { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); padding:12px 22px; background:var(--ink); color:white; border-radius:10px; width:max-content; max-width:90%; z-index:3; }
+@media(max-width:880px) {
+    .header-inner { flex-wrap:wrap; gap:8px; padding-top:10px; }
+    .wrapper { flex:auto; gap:8px; font-size:13px; flex-wrap:wrap; }
+    .nav { width:100%; justify-content:center; order:3; height:46px; }
+    .nav a { font-size:15px; }
+    .logo { font-size:17px; gap:6px; }
+    .logo-icon { width:30px; }
+    .login { padding:6px 14px; }
+    .container { width:92%; }
+    footer { flex-wrap:wrap; }
+    .page-main { padding:20px 0; }
+    .step-card,.debate-item,.prediction-card,.login-box,.filter-box,.team-nav,.debate-header-card { padding:16px; }
+}

@@ -1,0 +1,73 @@
+-- 빈 Oracle 사용자 스키마에서 한 번 실행 (UTF-8, AL32UTF8 권장)
+CREATE SEQUENCE future_seq START WITH 1000 INCREMENT BY 1;
+CREATE TABLE members (
+ id NUMBER(10) PRIMARY KEY, login_id VARCHAR2(32 CHAR) UNIQUE NOT NULL,
+ nickname VARCHAR2(24 CHAR) NOT NULL, pass_hash VARCHAR2(200) NOT NULL,
+ is_admin NUMBER(1) DEFAULT 0 NOT NULL CHECK(is_admin IN (0,1))
+);
+CREATE TABLE predictions (
+ id NUMBER(10) PRIMARY KEY, title VARCHAR2(120 CHAR) NOT NULL,
+ category VARCHAR2(30 CHAR) NOT NULL, target_year NUMBER(4) NOT NULL,
+ body VARCHAR2(4000 BYTE) NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+CREATE TABLE debates (
+ id NUMBER(10) PRIMARY KEY, pid NUMBER(10) NOT NULL REFERENCES predictions ON DELETE CASCADE,
+ author NUMBER(10) NOT NULL REFERENCES members, title VARCHAR2(120 CHAR) NOT NULL,
+ body VARCHAR2(4000 BYTE) NOT NULL, state VARCHAR2(10) DEFAULT 'pending' NOT NULL
+ CHECK(state IN ('pending','open','closed','rejected')),
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+CREATE TABLE prediction_votes (
+ pid NUMBER(10) REFERENCES predictions ON DELETE CASCADE, member_id NUMBER(10) REFERENCES members,
+ choice NUMBER(1) NOT NULL CHECK(choice IN (1,2)), PRIMARY KEY(pid,member_id)
+);
+CREATE TABLE debate_votes (
+ did NUMBER(10) REFERENCES debates ON DELETE CASCADE, member_id NUMBER(10) REFERENCES members,
+ choice NUMBER(1) NOT NULL CHECK(choice IN (1,2)), PRIMARY KEY(did,member_id)
+);
+CREATE TABLE likes_debate (
+ did NUMBER(10) REFERENCES debates ON DELETE CASCADE, member_id NUMBER(10) REFERENCES members,
+ PRIMARY KEY(did,member_id)
+);
+CREATE TABLE teams (
+ did NUMBER(10) REFERENCES debates ON DELETE CASCADE, member_id NUMBER(10) REFERENCES members,
+ side_no NUMBER(1) NOT NULL CHECK(side_no IN (1,2)),
+ grade VARCHAR2(10) NOT NULL CHECK(grade IN ('leader','member','waiting')),
+ PRIMARY KEY(did,member_id)
+);
+CREATE TABLE speeches (
+ did NUMBER(10) REFERENCES debates ON DELETE CASCADE, round_no NUMBER(1) CHECK(round_no BETWEEN 1 AND 5),
+ side_no NUMBER(1) CHECK(side_no IN (1,2)), author NUMBER(10) NOT NULL REFERENCES members,
+ body VARCHAR2(4000 BYTE) NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+ PRIMARY KEY(did,round_no,side_no)
+);
+CREATE TABLE remarks (
+ id NUMBER(10) PRIMARY KEY, did NUMBER(10) NOT NULL REFERENCES debates ON DELETE CASCADE,
+ round_no NUMBER(1), side_no NUMBER(1), author NUMBER(10) NOT NULL REFERENCES members,
+ body VARCHAR2(4000 BYTE) NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+ FOREIGN KEY(did,round_no,side_no) REFERENCES speeches ON DELETE CASCADE,
+ CHECK((round_no IS NULL AND side_no IS NULL) OR (round_no IS NOT NULL AND side_no IS NOT NULL))
+);
+CREATE TABLE agendas (
+ id NUMBER(10) PRIMARY KEY, did NUMBER(10) NOT NULL REFERENCES debates ON DELETE CASCADE,
+ side_no NUMBER(1) NOT NULL CHECK(side_no IN (1,2)), author NUMBER(10) NOT NULL REFERENCES members,
+ title VARCHAR2(120 CHAR) NOT NULL, state VARCHAR2(10) DEFAULT 'pending' NOT NULL
+ CHECK(state IN ('pending','open','archived'))
+);
+CREATE TABLE posts (
+ id NUMBER(10) PRIMARY KEY, aid NUMBER(10) NOT NULL REFERENCES agendas ON DELETE CASCADE,
+ author NUMBER(10) NOT NULL REFERENCES members, title VARCHAR2(120 CHAR) NOT NULL,
+ body VARCHAR2(4000 BYTE) NOT NULL, pinned NUMBER(1) DEFAULT 0 NOT NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+CREATE TABLE replies (
+ id NUMBER(10) PRIMARY KEY, post_id NUMBER(10) NOT NULL REFERENCES posts ON DELETE CASCADE,
+ author NUMBER(10) NOT NULL REFERENCES members, body VARCHAR2(4000 BYTE) NOT NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+CREATE INDEX debate_prediction ON debates(pid);
+CREATE INDEX remark_debate ON remarks(did);
+CREATE INDEX team_member ON teams(member_id);
+CREATE INDEX agenda_team ON agendas(did,side_no);
+CREATE INDEX post_agenda ON posts(aid);
+CREATE INDEX reply_post ON replies(post_id);

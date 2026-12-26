@@ -1,0 +1,5 @@
+<%@ page pageEncoding="UTF-8" %>
+<aside class="invitation">
+    <svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M28 25H15l-8 7v-8C-2 19 0 3 12 3h14c15 0 15 22 2 22Z"/><path d="M36 12c12 1 13 14 6 18v7l-7-5h-7q-8 0-9-7M10 11h17M10 17h12"/></svg>
+    <strong>관심 있는 예측을 찾아 토론에 참여해 보세요</strong><a href="debates.jsp" class="h-pre">전체 토론 보기 →</a>
+</aside>
