@@ -40,6 +40,9 @@
     </dependency>
   </dependencies>
   <build>
+    <testResources>
+      <testResource><directory>tools</directory><includes><include>local-admin.sql</include></includes></testResource>
+    </testResources>
     <resources><resource><directory>sql</directory><includes><include>*.sql</include></includes></resource></resources>
     <directory>target/${server}</directory>
     <finalName>future-${server}</finalName>

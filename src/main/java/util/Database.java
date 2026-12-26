@@ -4,7 +4,7 @@ import java.sql.*;
 
 public final class Database {
     private Database() {}
-    private static boolean demoInitialized;
+    private static boolean adminInitialized;
     public static Connection connect() throws Exception {
         String url=System.getenv("DB_URL");
         if(url==null || url.isBlank()) return localConnection();
@@ -24,10 +24,10 @@ public final class Database {
             }
             if(!exists(st,"FILE_VERSIONS"))
                 st.execute("RUNSCRIPT FROM 'classpath:/03_strategy.sql' CHARSET 'UTF-8'");
-            if(!demoInitialized && Boolean.getBoolean("future.demo") && Boolean.getBoolean("future.local") &&
-                    url.endsWith("/.local/demo;MODE=Oracle")) {
-                st.execute("RUNSCRIPT FROM 'classpath:/demo-only.sql' CHARSET 'UTF-8'");
-                demoInitialized=true;
+            if(!adminInitialized && Boolean.getBoolean("future.local") &&
+                    url.endsWith("/.local/site;MODE=Oracle")) {
+                st.execute("RUNSCRIPT FROM 'classpath:/local-admin.sql' CHARSET 'UTF-8'");
+                adminInitialized=true;
             }
             return c;
         } catch(Exception ex) {

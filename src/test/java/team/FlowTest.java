@@ -26,22 +26,28 @@ class FlowTest {
         org.junit.jupiter.api.Assumptions.assumeTrue(System.getenv("DB_URL")==null);
         String data=System.getProperty("future.data"),local=System.getProperty("future.local");
         try {
-            System.setProperty("future.data",temp.resolve("site").toString());
+            System.setProperty("future.data",temp.resolve(".local/site").toString());
             System.setProperty("future.local","true");
             try(Connection c=util.Database.connect()) {
                 c.setAutoCommit(false);
                 db=new Store(c);
                 assertEquals(2,count(0,"predictions"));
+                int admin=act(0,"login","login","admin","password","1234");
+                assertEquals(1,db.number("SELECT is_admin FROM members WHERE id=?",admin));
                 int first=signup("first");
-                assertEquals(1,db.number("SELECT is_admin FROM members WHERE id=?",first));
+                assertEquals(0,db.number("SELECT is_admin FROM members WHERE id=?",first));
+                assertThrows(IllegalArgumentException.class,()->act(0,"signup","login","short","nickname","short","password","1234","confirm","1234"));
                 act(first,"vote","pid","1","side","2");
+                act(first,"request","pid","1","title","topic","body","test","side","1");
+                assertEquals(3,count(admin,"debates"));
+                act(admin,"approve","did",""+db.number("SELECT MAX(id) FROM debates"));
                 c.commit();
             }
             try(Connection c=util.Database.connect()) {
                 db=new Store(c);
                 int second=signup("second");
                 assertEquals(0,db.number("SELECT is_admin FROM members WHERE id=?",second));
-                assertEquals(2,count(0,"debates"));
+                assertEquals(3,count(0,"debates"));
                 assertEquals(1,db.number("SELECT COUNT(*) FROM prediction_votes"));
             }
         } finally {

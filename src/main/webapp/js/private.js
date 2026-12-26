@@ -5,15 +5,13 @@ import {planning,planSummary,polls,attachment,materials} from './strategy-tools.
 export function auth(signup) {
     const name=signup?'회원가입':'로그인'
     const password=signup?'new-password':'current-password'
-    const mode=document.querySelector('#view').dataset.localMode
     return `<section class="login-box"><h1 class="login-title">${name}</h1>
-        <p class="login-sub">${signup?'영문·숫자·밑줄로 아이디를 만들고 8자 이상 비밀번호를 입력하세요.':mode==='demo'?'테스트 관리자 아이디는 admin, 비밀번호는 1234입니다.':'투표와 토론 참여를 위해 로그인해 주세요.'}</p>
+        <p class="login-sub">${signup?'영문·숫자·밑줄로 아이디를 만들고 8자 이상 비밀번호를 입력하세요.':'투표와 토론 참여를 위해 로그인해 주세요.'}</p>
         ${form(signup?'signup':'login',{},name,
             field('login','아이디','',32,'text','autocomplete="username" pattern="[a-zA-Z0-9_]{3,32}"')+
             (signup?field('nickname','닉네임','',24):'')+
             field('password','비밀번호','',128,'password',`${signup?'minlength="8" ':''}autocomplete="${password}"`)+
             (signup?field('confirm','비밀번호 확인','',128,'password','autocomplete="new-password"'):''))}
-        ${mode==='normal'?'<a class="btn-outline" href="http://127.0.0.1:18081/future/login.jsp">테스트 관리자용 데모 로그인 →</a><small>데모가 열리지 않으면 run-demo.cmd를 실행하세요.</small>':''}
         <div class="login-links">${signup?link('login','로그인',''):link('signup','회원가입','')}${link('home','홈으로 돌아가기','')}</div></section>`
 }
 export function my() {

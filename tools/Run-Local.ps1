@@ -1,14 +1,8 @@
-param([switch]$Demo,[switch]$NoBrowser,[int]$Port=18080,[string]$TomcatHome=$env:TOMCAT_HOME)
+param([switch]$NoBrowser,[int]$Port=18080,[string]$TomcatHome=$env:TOMCAT_HOME)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 Set-Location $root
 $data="$root/.local/site"
-if($Demo){
-    if(!$PSBoundParameters.ContainsKey('Port')){ $Port=18081 }
-    if($Port -eq 18080){ throw 'Choose a separate port for the demo' }
-    $data="$root/.local/demo"
-    Write-Host 'Local demo only: admin / 1234'
-}
 if(!$TomcatHome){
     $TomcatHome=Get-ChildItem -Path $root,(Split-Path $root) -Directory |
         Where-Object Name -Match '^apache-tomcat-(10\.1|9\.0)\.' |
@@ -46,7 +40,7 @@ $src=Get-ChildItem 'src/main/java',"src/$adapter/java" -Filter '*.java' -Recurse
 & $javac --release 11 -encoding UTF-8 -classpath "$tc/lib/servlet-api.jar;$web/WEB-INF/lib/*" -d $classes $src.FullName
 if($LASTEXITCODE){throw 'Compilation failed'}
 Copy-Item 'sql/*.sql' $classes -Force
-if($Demo){ Copy-Item 'tools/demo-only.sql' $classes -Force }
+Copy-Item 'tools/local-admin.sql' $classes -Force
 $doc=[Security.SecurityElement]::Escape($web)
 $bin=[Security.SecurityElement]::Escape($classes)
 @"
@@ -77,4 +71,4 @@ if(!$NoBrowser){
         }
     }
 }
-& $java "-Dcatalina.home=$tc" "-Dcatalina.base=$base" "-Djava.io.tmpdir=$base/temp" "-Dfuture.local=true" "-Dfuture.demo=$($Demo.IsPresent)" "-Dfuture.data=$data" -cp "$tc/bin/bootstrap.jar;$tc/bin/tomcat-juli.jar" org.apache.catalina.startup.Bootstrap start
+& $java "-Dcatalina.home=$tc" "-Dcatalina.base=$base" "-Djava.io.tmpdir=$base/temp" "-Dfuture.local=true" "-Dfuture.data=$data" -cp "$tc/bin/bootstrap.jar;$tc/bin/tomcat-juli.jar" org.apache.catalina.startup.Bootstrap start

@@ -14,13 +14,10 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/pages.css">
     <link rel="stylesheet" href="css/site.css">
-    <script type="module" src="js/app.js?v=login2"></script>
+    <script type="module" src="js/app.js?v=login3"></script>
 </head>
 <body>
 <div class="container">
-    <% if(Boolean.getBoolean("future.demo") && Boolean.getBoolean("future.local")) { %>
-    <div class="demo-note">로컬 데모 · admin / 1234 · 실제 개인정보를 입력하지 마세요.</div>
-    <% } %>
     <header>
         <div class="header-inner">
             <div class="wrapper"><a href="index.jsp" class="logo"><span class="logo-icon"></span><span class="logo-text">100년의 예측</span></a></div>

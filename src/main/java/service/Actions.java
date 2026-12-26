@@ -63,9 +63,9 @@ public final class Actions {
     private int account(boolean signup) throws Exception {
         String login=field("login",32).toLowerCase(Locale.ROOT);
         String pw=data.getOrDefault("password","");
-        boolean demoLogin=!signup && login.equals("admin") && Boolean.getBoolean("future.demo")
+        boolean localAdmin=!signup && login.equals("admin")
             && Boolean.getBoolean("future.local") && System.getenv("DB_URL")==null;
-        check(login.matches("[a-z0-9_]{3,32}") && pw.length()>=(demoLogin?4:8) && pw.length()<=128 && !pw.isBlank(),
+        check(login.matches("[a-z0-9_]{3,32}") && pw.length()>=(localAdmin?4:8) && pw.length()<=128 && !pw.isBlank(),
             "아이디는 영문·숫자·밑줄 3~32자, 비밀번호는 8~128자입니다.");
         if(signup) {
             check(pw.equals(data.get("confirm")),"비밀번호가 일치하지 않습니다.");
@@ -75,11 +75,6 @@ public final class Actions {
             int id=db.next();
             db.run("INSERT INTO members(id,login_id,nickname,pass_hash) VALUES(?,?,?,?)",
                 id,login,field("nickname",24),enc.encodeToString(salt)+":"+enc.encodeToString(hash(pw,salt)));
-            if(Boolean.getBoolean("future.local") && System.getenv("DB_URL")==null) {
-                db.one("SELECT id FROM members WHERE id=1 FOR UPDATE");
-                if(db.number("SELECT COUNT(*) FROM members WHERE pass_hash<>'disabled' AND id<>?",id)==0)
-                    db.run("UPDATE members SET is_admin=1 WHERE id=?",id);
-            }
             return id;
         }
         for(Map<String,Object> row:db.rows("SELECT id,pass_hash FROM members WHERE login_id=?",login)) {
