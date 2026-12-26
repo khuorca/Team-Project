@@ -1,5 +1,8 @@
 import {state as db,esc,date,link,sideName,labels,heading,panel,list,field,body,select,form,back,login,mine,admin,publicDebates,prediction,debate,comments,total,score,popular,ballot,debateCard,predCard,art,compact,bars} from './ui.js'
 
+import {revealCards} from './motion.js'
+import {url} from './paths.js'
+
 export function home() {
     document.querySelector('#featuredPredictions').innerHTML=list(popular(db.predictions,total).slice(0,3),predCard)
     document.querySelector('#featuredDebates').innerHTML=list(popular(publicDebates(),score).slice(0,3),compact)
@@ -24,7 +27,7 @@ export function browse(isPred) {
 }
 export function bindBrowse(isPred) {
     const f=filters[isPred?'explore':'debates']
-    function update(){
+    function update(animate=true){
         const rows=(isPred?db.predictions:publicDebates()).filter(r=>{
             const p=isPred?r:prediction(r.pid)
             return (!f.cat||p.category===f.cat) && (!f.year||decade(p)===f.year)
@@ -33,9 +36,10 @@ export function bindBrowse(isPred) {
         })
         document.querySelector('#count').textContent=`총 ${rows.length}개`
         document.querySelector('#results').innerHTML=list(f.latest?rows:popular(rows,isPred?total:score),isPred?predCard:debateCard,'검색 조건에 맞는 결과가 없습니다.')
+        if(animate) revealCards(document.querySelector('#results'))
     }
     document.querySelector('#search').onsubmit=e=>{e.preventDefault();update()}
-    document.querySelector('#search input').oninput=e=>{f.q=e.target.value;update()}
+    document.querySelector('#search input').oninput=e=>{f.q=e.target.value;update(false)}
     document.querySelector('#sort').onchange=e=>{f.latest=e.target.selectedIndex===1;update()}
     document.querySelector('.reset').onclick=()=>{
         filters[isPred?'explore':'debates']={}
@@ -46,6 +50,7 @@ export function bindBrowse(isPred) {
         const on=document.querySelector('#results').classList.toggle('single')
         btn.setAttribute('aria-pressed',on)
         btn.textContent=on?'카드 보기':'목록 보기'
+        revealCards(document.querySelector('#results'))
     }
     document.querySelectorAll('.chip').forEach(btn=>btn.onclick=()=>{
         f[btn.dataset.key]=btn.dataset.value
@@ -86,8 +91,10 @@ function discussion(d,s) {
 export function speech(id,round,side) {
     const d=debate(id),s=db.speeches.find(r=>r.did===id&&r.round_no===round&&r.side_no===side)
     if(!s||!d) return
+    const canQuote=d.state==='open'&&db.teams.some(t=>t.did===id&&t.member_id===mine()&&t.side_no!==side&&t.grade!=='waiting')
+    const quote=canQuote?`<a class="btn-outline" href="${url('strategy/'+id+'/'+(3-side))}&amp;quote=${round}#team-1">우리 팀 안건에 인용하기</a>`:''
     return back('debate/'+id,d.title)+heading(`${round}차 ${labels[round]} · ${sideName(side)} 측`,
-        `<small>${esc(s.nickname)} · ${date(s)}</small><p class="prose">${esc(s.body)}</p>`)+discussion(d,s)
+        `<small>${esc(s.nickname)} · ${date(s)}</small><p class="prose">${esc(s.body)}</p>${quote}`)+discussion(d,s)
 }
 export function room(id) {
     const d=debate(id)

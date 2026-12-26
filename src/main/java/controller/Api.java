@@ -13,15 +13,19 @@ import java.util.logging.*;
 final class Api {
     private static final Gson GSON=new Gson();
 
-    static ApiResult call(int uid,boolean post,Map<String,String> fields) {
+    static ApiResult call(int uid,boolean post,Map<String,String> fields,byte[] file) {
         ApiResult result=new ApiResult();
         try(Connection c=Database.connect()) {
             c.setAutoCommit(false);
             Store store=new Store(c);
             try {
                 if(post) {
-                    result.uid=new Actions(store,uid,fields).execute(fields.getOrDefault("action",""));
+                    result.uid=new Actions(store,uid,fields,file).execute(fields.getOrDefault("action",""));
                     result.json="{}";
+                } else if(fields.containsKey("download")) {
+                    String id=fields.get("download");
+                    if(!id.matches("[0-9]{1,9}")) throw new IllegalArgumentException("파일 번호를 확인하세요.");
+                    result.file=store.download(uid,Integer.parseInt(id));
                 } else result.json=GSON.toJson(store.snapshot(uid));
                 c.commit();
             } catch(Exception e) {

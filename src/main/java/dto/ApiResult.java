@@ -7,6 +7,7 @@ public final class ApiResult {
     public int status=200;
     public int uid;
     public String json;
+    public byte[] file;
 
     public void error(int status,String message) {
         this.status=status;

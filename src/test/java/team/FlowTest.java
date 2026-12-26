@@ -22,9 +22,80 @@ class FlowTest {
     private int count(int uid,String key) throws Exception {
         return ((List<?>)db.snapshot(uid).get(key)).size();
     }
+    @Test void localStartAndRestart(@org.junit.jupiter.api.io.TempDir Path temp) throws Exception {
+        org.junit.jupiter.api.Assumptions.assumeTrue(System.getenv("DB_URL")==null);
+        String data=System.getProperty("future.data"),local=System.getProperty("future.local");
+        try {
+            System.setProperty("future.data",temp.resolve("site").toString());
+            System.setProperty("future.local","true");
+            try(Connection c=util.Database.connect()) {
+                c.setAutoCommit(false);
+                db=new Store(c);
+                assertEquals(2,count(0,"predictions"));
+                int first=signup("first");
+                assertEquals(1,db.number("SELECT is_admin FROM members WHERE id=?",first));
+                act(first,"vote","pid","1","side","2");
+                c.commit();
+            }
+            try(Connection c=util.Database.connect()) {
+                db=new Store(c);
+                int second=signup("second");
+                assertEquals(0,db.number("SELECT is_admin FROM members WHERE id=?",second));
+                assertEquals(2,count(0,"debates"));
+                assertEquals(1,db.number("SELECT COUNT(*) FROM prediction_votes"));
+            }
+        } finally {
+            if(data==null) System.clearProperty("future.data"); else System.setProperty("future.data",data);
+            if(local==null) System.clearProperty("future.local"); else System.setProperty("future.local",local);
+        }
+    }
+    @Test void privateCollaboration() throws Exception {
+        try(Connection c=DriverManager.getConnection("jdbc:h2:mem:collaboration;MODE=Oracle")) {
+            for(String name:List.of("01_schema","02_seed","03_strategy"))
+                try(var reader=Files.newBufferedReader(Path.of("sql",name+".sql"))) { RunScript.execute(c,reader); }
+            db=new Store(c);
+            int lead=signup("lead"),other=signup("other"),member=signup("member");
+            db.run("UPDATE members SET is_admin=1 WHERE id IN (?,?)",lead,other);
+            act(lead,"join","did","1","side","1");
+            act(other,"join","did","1","side","2");
+            act(lead,"speak","did","1","side","1","round","1","body","입론");
+            act(other,"speak","did","1","side","2","round","2","body","반론");
+            act(lead,"agenda","did","1","side","1","title","근거","goal","검토","quote","2");
+            String aid=""+db.number("SELECT MAX(id) FROM agendas");
+            assertEquals("검토",db.one("SELECT goal FROM agenda_plans").get("goal"));
+            assertEquals(2,db.number("SELECT side_no FROM agenda_plans"));
+            act(lead,"createPoll","did","1","side","1","aid",aid,"question","채택할까요?");
+            String poll=""+db.number("SELECT MAX(id) FROM team_polls");
+            act(member,"join","did","1","side","1");
+            assertEquals(0,count(member,"polls"));
+            act(lead,"accept","did","1","side","1","target",""+member);
+            for(String choice:List.of("1","2","2"))
+                act(member,"choose","did","1","side","1","aid",aid,"poll",poll,"choice",choice);
+            assertEquals(1,db.number("SELECT COUNT(*) FROM team_choices WHERE choice=2"));
+            act(lead,"closePoll","did","1","side","1","aid",aid,"poll",poll);
+            assertThrows(IllegalArgumentException.class,()->act(member,"choose","did","1","side","1","aid",aid,"poll",poll,"choice","1"));
+            act(member,"post","did","1","side","1","aid",aid,"title","자료","body","기록");
+            String post=""+db.number("SELECT MAX(id) FROM posts");
+            Map<String,String> fields=new HashMap<>(Map.of("did","1","side","1","aid",aid,"post",post,"document","0","filename","test.txt"));
+            new Actions(db,member,fields,new byte[]{1}).execute("upload");
+            int first=db.number("SELECT MAX(id) FROM file_versions");
+            fields.put("document",""+first);
+            new Actions(db,lead,fields,new byte[]{2}).execute("upload");
+            assertArrayEquals(new byte[]{1},db.download(member,first));
+            assertArrayEquals(new byte[]{2},db.download(lead,db.number("SELECT MAX(id) FROM file_versions")));
+            assertEquals(0,count(other,"files"));
+            assertThrows(IllegalArgumentException.class,()->db.download(other,first));
+            assertThrows(IllegalArgumentException.class,()->act(other,"removePost","did","1","post",post));
+            act(lead,"archive","did","1","side","1","aid",aid);
+            assertThrows(IllegalArgumentException.class,()->new Actions(db,lead,fields,new byte[]{3}).execute("upload"));
+            act(lead,"removePost","did","1","post",post);
+            assertEquals(0,count(member,"files"));
+        }
+    }
+
     @Test void fullDebate() throws Exception {
         try(Connection c=DriverManager.getConnection("jdbc:h2:mem:flow;MODE=Oracle")) {
-            for(String name:List.of("01_schema","02_seed"))
+            for(String name:List.of("01_schema","02_seed","03_strategy"))
                 try(var reader=Files.newBufferedReader(Path.of("sql",name+".sql"))) { RunScript.execute(c,reader); }
             db=new Store(c);
             assertEquals(2,count(0,"predictions"));

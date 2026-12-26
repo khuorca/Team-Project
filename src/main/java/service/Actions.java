@@ -12,8 +12,14 @@ public final class Actions {
     private final Store db;
     private final int uid;
     private final Map<String,String> data;
+    private final byte[] file;
 
     public Actions(Store db,int uid,Map<String,String> data) {
+        this(db,uid,data,null);
+    }
+
+    public Actions(Store db,int uid,Map<String,String> data,byte[] file) {
+        this.file=file;
         this.db=db;
         this.uid=uid;
         this.data=data;
@@ -39,6 +45,14 @@ public final class Actions {
     }
     private String title() { return field("title",120); }
     private String body() { return field("body",1300); }
+
+    private void attach(int post,int document) throws SQLException {
+        check(file!=null && file.length>0 && file.length<=5*1024*1024,"5MB 이하의 비어 있지 않은 파일을 선택하세요.");
+        String name=field("filename",180);
+        check(name.matches("(?i)[^\\\\/:*?\"<>|\\p{Cntrl}]+\\.(pdf|txt|csv|png|jpg|jpeg|docx|pptx|xlsx|hwp|hwpx)"),
+            "파일 이름 또는 자료 형식을 확인하세요.");
+        db.addVersion(post,document,uid,name,file);
+    }
     private void admin() throws SQLException {
         check(db.number("SELECT is_admin FROM members WHERE id=?",uid)==1,"운영자만 가능합니다.");
     }
@@ -59,6 +73,11 @@ public final class Actions {
             int id=db.next();
             db.run("INSERT INTO members(id,login_id,nickname,pass_hash) VALUES(?,?,?,?)",
                 id,login,field("nickname",24),enc.encodeToString(salt)+":"+enc.encodeToString(hash(pw,salt)));
+            if(Boolean.getBoolean("future.local") && System.getenv("DB_URL")==null) {
+                db.one("SELECT id FROM members WHERE id=1 FOR UPDATE");
+                if(db.number("SELECT COUNT(*) FROM members WHERE pass_hash<>'disabled' AND id<>?",id)==0)
+                    db.run("UPDATE members SET is_admin=1 WHERE id=?",id);
+            }
             return id;
         }
         for(Map<String,Object> row:db.rows("SELECT id,pass_hash FROM members WHERE login_id=?",login)) {
@@ -138,7 +157,10 @@ public final class Actions {
                 return;
             case "removePost":
                 admin();
-                db.run("DELETE FROM posts WHERE id=? AND aid IN (SELECT id FROM agendas WHERE did=?)",num("post"),did);
+                check(db.run("DELETE FROM posts WHERE id=? AND aid IN (SELECT a.id FROM agendas a "+
+                    "JOIN teams t ON t.did=a.did AND t.side_no=a.side_no WHERE a.did=? AND t.member_id=? "+
+                    "AND t.grade IN ('leader','member') AND a.state IN ('open','archived'))",num("post"),did,uid)==1,
+                    "소속 팀의 게시글만 관리할 수 있습니다.");
                 return;
         }
         check(open,"종료된 토론입니다.");
@@ -167,17 +189,49 @@ public final class Actions {
         check(leader || grade.equals("member"),"팀장의 승인이 필요합니다.");
         switch(action) {
             case "agenda":
-                db.run("INSERT INTO agendas VALUES(?,?,?,?,?,?)",db.next(),did,side,uid,title(),leader?"open":"pending");
+                int agenda=db.next();
+                String goal=data.getOrDefault("goal","").strip();
+                check(goal.length()<=500,"회의 목표는 500자까지 입력할 수 있습니다.");
+                Integer quote=null;
+                if(!data.getOrDefault("quote","").isBlank()) {
+                    quote=num("quote");
+                    db.one("SELECT did FROM speeches WHERE did=? AND side_no=? AND round_no=?",did,3-side,quote);
+                }
+                db.run("INSERT INTO agendas VALUES(?,?,?,?,?,?)",agenda,did,side,uid,title(),leader?"open":"pending");
+                if(quote!=null || !goal.isEmpty())
+                    db.run("INSERT INTO agenda_plans(aid,goal,did,round_no,side_no) VALUES(?,?,?,?,?)",
+                        agenda,goal,quote==null?null:did,quote,quote==null?null:3-side);
                 return;
+            case "createPoll":
+            case "choose":
+            case "closePoll":
+            case "upload":
             case "post":
             case "reply":
                 int aid=num("aid");
                 db.one("SELECT id FROM agendas WHERE id=? AND did=? AND side_no=? AND state='open'",aid,did,side);
-                if(action.equals("post"))
-                    db.run("INSERT INTO posts(id,aid,author,title,body) VALUES(?,?,?,?,?)",db.next(),aid,uid,title(),body());
-                else {
+                if(action.equals("createPoll")) {
+                    db.run("INSERT INTO team_polls(id,aid,author,question) VALUES(?,?,?,?)",db.next(),aid,uid,field("question",120));
+                } else if(action.equals("choose") || action.equals("closePoll")) {
+                    int poll=num("poll");
+                    int author=db.number("SELECT author FROM team_polls WHERE id=? AND aid=? AND closed=0",poll,aid);
+                    if(action.equals("closePoll")) {
+                        check(leader || author==uid,"작성자 또는 팀장만 마감할 수 있습니다.");
+                        db.run("UPDATE team_polls SET closed=1 WHERE id=?",poll);
+                    } else {
+                        int choice=num("choice");
+                        check(choice==1 || choice==2,"찬성 또는 반대를 선택하세요.");
+                        if(db.run("UPDATE team_choices SET choice=? WHERE poll_id=? AND member_id=?",choice,poll,uid)==0)
+                            db.run("INSERT INTO team_choices VALUES(?,?,?)",poll,uid,choice);
+                    }
+                } else if(action.equals("post")) {
+                    int post=db.next();
+                    db.run("INSERT INTO posts(id,aid,author,title,body) VALUES(?,?,?,?,?)",post,aid,uid,title(),body());
+                    if(file!=null) attach(post,0);
+                } else {
                     db.one("SELECT id FROM posts WHERE id=? AND aid=?",num("post"),aid);
-                    db.run("INSERT INTO replies(id,post_id,author,body) VALUES(?,?,?,?)",db.next(),num("post"),uid,body());
+                    if(action.equals("upload")) attach(num("post"),num("document"));
+                    else db.run("INSERT INTO replies(id,post_id,author,body) VALUES(?,?,?,?)",db.next(),num("post"),uid,body());
                 }
                 return;
         }

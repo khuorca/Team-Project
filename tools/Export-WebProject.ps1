@@ -23,6 +23,7 @@ Copy-Item "$stage/FutureDebate.zip" "$dist/FutureDebate-Tomcat$Version.zip" -For
 $web="$project/src/main/webapp"
 $classes="$web/WEB-INF/classes"
 New-Item -ItemType Directory -Force $classes | Out-Null
+Copy-Item "$project/sql/*.sql" $classes
 $files=Get-ChildItem "$project/src/main/java","$project/src/tomcat$short/java" -Recurse -Filter '*.java'
 & $javac --release 11 -encoding UTF-8 -classpath "$api;$web/WEB-INF/lib/*" -d $classes $files.FullName
 if($LASTEXITCODE){throw 'Java compilation failed'}

@@ -77,10 +77,45 @@ public final class Store {
         String access=" JOIN teams t ON t.did=a.did AND t.side_no=a.side_no JOIN debates d ON d.id=a.did "+
             "WHERE d.state IN ('open','closed') AND t.member_id=? AND t.grade IN ('leader','member') "+
             "AND (a.state<>'pending' OR t.grade='leader' OR a.author=t.member_id)";
-        out.put("agendas",rows("SELECT a.*,m.nickname FROM agendas a JOIN members m ON m.id=a.author"+access+" ORDER BY a.id DESC",uid));
+        out.put("agendas",rows("SELECT a.*,m.nickname,g.goal,g.round_no quote_round,g.side_no quote_side FROM agendas a "+
+            "LEFT JOIN agenda_plans g ON g.aid=a.id JOIN members m ON m.id=a.author"+access+" ORDER BY a.id DESC",uid));
+        out.put("polls",rows("SELECT q.*,m.nickname,"+
+            "(SELECT COUNT(*) FROM team_choices v WHERE v.poll_id=q.id AND v.choice=1) yes_count,"+
+            "(SELECT COUNT(*) FROM team_choices v WHERE v.poll_id=q.id AND v.choice=2) no_count,"+
+            "(SELECT choice FROM team_choices v WHERE v.poll_id=q.id AND v.member_id=?) mine "+
+            "FROM team_polls q JOIN agendas a ON a.id=q.aid JOIN members m ON m.id=q.author"+access+" ORDER BY q.id DESC",uid,uid));
+        out.put("files",rows("SELECT f.id,f.post_id,f.document_id,f.revision,f.filename,f.size_bytes,f.author,f.created_at,m.nickname "+
+            "FROM file_versions f JOIN posts p ON p.id=f.post_id JOIN agendas a ON a.id=p.aid "+
+            "JOIN members m ON m.id=f.author"+access+" ORDER BY f.id DESC",uid));
         out.put("posts",rows("SELECT p.*,m.nickname FROM posts p JOIN members m ON m.id=p.author JOIN agendas a ON a.id=p.aid"+access+" ORDER BY p.id DESC",uid));
         out.put("replies",rows("SELECT r.*,m.nickname FROM replies r JOIN members m ON m.id=r.author JOIN posts p ON p.id=r.post_id JOIN agendas a ON a.id=p.aid"+access+" ORDER BY r.id",uid));
         if(admin) out.put("users",rows("SELECT id,nickname FROM members WHERE pass_hash<>'disabled' ORDER BY id"));
         return out;
+    }
+
+    public void addVersion(int post,int document,int uid,String name,byte[] bytes) throws SQLException {
+        int id=next(), revision=1;
+        if(document==0) document=id;
+        else {
+            // The caller holds the debate row lock throughout the transaction.
+            one("SELECT id FROM file_versions WHERE post_id=? AND document_id=? AND revision=1",post,document);
+            revision=number("SELECT MAX(revision) FROM file_versions WHERE document_id=?",document)+1;
+        }
+        try(PreparedStatement ps=prepare("INSERT INTO file_versions(id,post_id,document_id,revision,author,filename,size_bytes,contents) VALUES(?,?,?,?,?,?,?,?)",
+                id,post,document,revision,uid,name,bytes.length)) {
+            ps.setBinaryStream(8,new java.io.ByteArrayInputStream(bytes),bytes.length);
+            ps.executeUpdate();
+        }
+    }
+
+    public byte[] download(int uid,int id) throws SQLException {
+        try(PreparedStatement ps=prepare("SELECT f.contents FROM file_versions f JOIN posts p ON p.id=f.post_id "+
+            "JOIN agendas a ON a.id=p.aid JOIN teams t ON t.did=a.did AND t.side_no=a.side_no "+
+            "JOIN debates d ON d.id=a.did WHERE f.id=? AND t.member_id=? AND t.grade IN ('leader','member') "+
+            "AND a.state IN ('open','archived') AND d.state IN ('open','closed')",id,uid);
+            ResultSet rs=ps.executeQuery()) {
+            if(!rs.next()) throw new IllegalArgumentException("자료를 찾을 수 없거나 접근 권한이 없습니다.");
+            return rs.getBytes(1);
+        }
     }
 }

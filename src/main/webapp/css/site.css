@@ -33,6 +33,17 @@ summary { font-weight:bold; margin-bottom:10px; }
 .team-nav a { padding:9px 12px; border-radius:8px; font-size:14px; }
 .team-nav a:hover { background:var(--leaf); }
 .team-layout [id] { scroll-margin-top:20px; }
+.team-quote,.file-version,.demo-note { background:var(--leaf); border-radius:10px; padding:14px; overflow-wrap:anywhere; }
+.demo-note { text-align:center; font-size:13px; padding:8px; }
+.team-quote { margin:0; border-left:3px solid var(--green); }
+.team-quote .prose { max-height:12em; overflow:auto; }
+.file-version { gap:4px; margin-top:6px; }
+.file-version a { color:var(--green); font-weight:600; }
+.team-poll + .team-poll { padding-top:14px; border-top:1px solid var(--line); }
+.team-poll .vote-buttons { flex-wrap:wrap; }
+.form-group select,.form-group input[type=file] { max-width:100%; min-width:0; }
+.team-layout .stack,.team-layout .step-card { min-width:0; overflow-wrap:anywhere; }
+details[open] > .login-form { margin-top:14px; }
 [data-action^=delete] button,[data-action^=remove] button { color:var(--red); }
 [data-action^=delete] button:hover,[data-action^=remove] button:hover { color:white; background:var(--red); }
 @media(max-width:800px) {
@@ -43,4 +54,33 @@ summary { font-weight:bold; margin-bottom:10px; }
     .pred-detail-top .step-card { grid-column:1/-1; gap:4px; }
     .pred-summary-card h1 { font-size:22px; }
     .debate-header-card,.login-box { padding:20px; }
+}
+
+@keyframes settle {
+    from { opacity:0; translate:0 8px; }
+    to { opacity:1; translate:0 0; }
+}
+@keyframes atlas-in {
+    from { opacity:0; transform:translateY(10px) rotate(-1deg) scale(.98); }
+    to { opacity:1; transform:none; }
+}
+@media (prefers-reduced-motion:no-preference) {
+    .main-slide > div,.explore-hero,.login-box { animation:settle .35s ease-out; }
+    .main-slide img { animation:atlas-in .55s ease-out; }
+    #notice:not([hidden]) { animation:settle .2s ease-out; }
+    .prediction-card,.row,.debate-item {
+        transition:translate .2s ease-out,box-shadow .2s,border-color .2s;
+    }
+    .h-pre span { transition:translate .2s ease-out; }
+    button,.btn-outline,.login,.h-pre,.nav a,.more {
+        transition:background-color .18s,color .18s,border-color .18s,scale .12s;
+    }
+    :is(button:enabled,.btn-outline,.login,.h-pre):active { scale:.97; }
+    @media (hover:hover) and (pointer:fine) {
+        :is(.prediction-card,.row,.debate-item):hover { translate:0 -3px; }
+        .h-pre:hover span { translate:4px 0; }
+    }
+}
+@media (prefers-reduced-motion:reduce) {
+    .prediction-card,.row,.debate-item { transition:none; }
 }

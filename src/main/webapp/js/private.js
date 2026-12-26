@@ -1,5 +1,7 @@
 import {state as db,esc,date,link,sideName,labels,status,heading,panel,list,field,body,select,form,back,mine,admin,publicDebates,prediction,debate} from './ui.js'
 
+import {planning,planSummary,polls,attachment,materials} from './strategy-tools.js'
+
 export function auth(signup) {
     const name=signup?'회원가입':'로그인'
     const password=signup?'new-password':'current-password'
@@ -15,14 +17,18 @@ export function auth(signup) {
 export function my() {
     const id=mine(), votes=db.predictions.filter(p=>p.mine), mineDebates=db.debates.filter(d=>d.author===id)
     const remarks=db.remarks.filter(r=>r.author===id)
-    const joined=publicDebates().filter(d=>d.mine||remarks.some(r=>r.did===d.id)||db.teams.some(t=>t.did===d.id&&t.member_id===id)||db.speeches.some(s=>s.author===id&&s.did===d.id))
-    return heading('마이페이지',`<p>${esc(db.me.login_id)} · 참여 토론 ${joined.length}개 · 예측 투표 ${votes.length}개 · 댓글 ${remarks.length}개</p>`)+
+    const comments=[...remarks,...db.replies.filter(r=>r.author===id)]
+    const ownTeams=db.teams.filter(t=>t.member_id===id)
+    const joined=publicDebates().filter(d=>d.mine||remarks.some(r=>r.did===d.id)||ownTeams.some(t=>t.did===d.id&&t.grade!=='waiting')||db.speeches.some(s=>s.author===id&&s.did===d.id))
+    const pending=publicDebates().filter(d=>d.state==='open'&&ownTeams.some(t=>t.did===d.id&&t.grade==='waiting'))
+    return heading('마이페이지',`<p>${esc(db.me.login_id)} · 참여 토론 ${joined.length}개 · 예측 투표 ${votes.length}개 · 댓글 ${comments.length}개</p>`)+
         `<div class="prediction-grid">${panel('내 프로필',form('profile',{},'닉네임 변경',field('nickname','닉네임',db.me.nickname,24)))}
         ${panel('내가 투표한 예측',list(votes,p=>link('prediction/'+p.id,p.title+' · '+(p.mine===1?'가능성 높음':'터무니없음'))))}
         ${panel('내가 신청한 토론',list(mineDebates,d=>`<p>${esc(d.title)} · ${status[d.state]}</p>`))}
         ${panel('참여 토론',list(joined,d=>link('debate/'+d.id,d.title+' · '+status[d.state]+(d.mine?' · '+sideName(d.mine):''))))}
         ${panel('내가 작성한 게시글',list(db.posts.filter(p=>p.author===id),p=>link('post/'+p.id,p.title)))}
-        ${panel('내가 작성한 댓글',list([...remarks,...db.replies.filter(r=>r.author===id)],r=>link(r.post_id?'post/'+r.post_id:r.round_no?`speech/${r.did}/${r.round_no}/${r.side_no}`:'debate/'+r.did,r.body.slice(0,70))))}</div>
+        ${panel('내가 작성한 댓글',list(comments,r=>link(r.post_id?'post/'+r.post_id:r.round_no?`speech/${r.did}/${r.round_no}/${r.side_no}`:'debate/'+r.did,r.body.slice(0,70))))}
+        ${pending.length?panel('전략실 가입 승인 대기',list(pending,d=>link('debate/'+d.id,d.title))):''}</div>
         ${panel('활동 기록',list([...mineDebates,...remarks,...db.posts.filter(p=>p.author===id),...db.speeches.filter(s=>s.author===id),...db.replies.filter(r=>r.author===id)].sort((a,b)=>b.created_at.localeCompare(a.created_at)),r=>`<p>${date(r)} · ${esc((r.title||r.body).slice(0,60))}</p>`))}`
 }
 
@@ -64,8 +70,8 @@ export function strategy(did,side) {
     return back('debate/'+did,d.title)+`<div class="team-layout">${nav}<div class="stack" id="team-0">`+heading(sideName(side)+' 측 전략실',`<p>팀원 ${members.length}명 · 안건 ${agendas.length}개 · ${active?'진행 중':'토론 종료'}</p><small>${members.map(u=>esc(u.nickname)+(u.grade==='leader'?' (팀장)':'')).join(', ')}</small>`)+
         (lead&&active?panel('가입 신청',list(users.filter(u=>u.grade==='waiting'),u=>`<div class="toolbar">${esc(u.nickname)} ${form('accept',{...args,target:u.member_id},'가입 승인')}${form('deny',{...args,target:u.member_id},'거절')}</div>`)):'')+
         `<div class="prediction-grid" id="team-1">${panel('회의 안건',list(agendas.filter(a=>a.state==='open'),agendaLink)+
-        (active?form('agenda',args,lead?'안건 등록':'안건 승인 요청',field('title','새 안건')):''))}
-        ${panel('승인 대기',list(agendas.filter(a=>a.state==='pending'),a=>`<div class="toolbar">${esc(a.title)} · ${esc(a.nickname)} ${lead&&active?form('openAgenda',{...args,aid:a.id},'안건 승인'):''}</div>`))}
+        (active?planning(args,lead,speeches):''))}
+        ${panel('승인 대기',list(agendas.filter(a=>a.state==='pending'),a=>`<div class="stack">${esc(a.title)} · ${esc(a.nickname)} ${planSummary(a)}${lead&&active?form('openAgenda',{...args,aid:a.id},'안건 승인'):''}</div>`))}
         <div id="team-2">${panel('핵심 정리',list(posts,p=>link('post/'+p.id,p.title)))}</div>
         <div id="team-3">${panel('보관 자료',list(agendas.filter(a=>a.state==='archived'),agendaLink))}</div></div><div id="team-4">`+
         (active?panel('최종 전략 · '+round+'차 '+labels[round],lead&&turn?form('speak',{...args,round},'공식 발언 제출',body('공개할 최종 전략'),'debate/'+did,'제출 즉시 공개되며 수정할 수 없습니다. 제출할까요?'):'해당 차례의 팀장이 공식 발언을 제출합니다.'):'토론 종료')+'</div></div></div>'
@@ -75,9 +81,10 @@ export function agenda(id) {
     if(!a) return
     const did=a.did,side=a.side_no,args={did,side,aid:id},path=`strategy/${did}/${side}`
     const open=a.state==='open'&&debate(did).state==='open'
-    return back(path,'전략실')+heading(a.title,'<small>'+status[a.state]+'</small>')+
+    return back(path,'전략실')+heading(a.title,'<small>'+status[a.state]+'</small>'+planSummary(a))+
+        polls(args,open,team(did,side).grade==='leader')+
         panel('안건 게시판',list(db.posts.filter(p=>p.aid===id),p=>link('post/'+p.id,(p.pinned?'[핵심] ':'')+p.title+' · '+p.nickname)))+
-        (open?panel('새 게시글 작성',form('post',args,'게시글 등록',field('title','제목')+body('의견과 참고 자료 링크')))+
+        (open?panel('새 게시글 작성',form('post',args,'게시글 등록',field('title','제목')+body('의견과 참고 자료 링크')+attachment(false)))+
         (team(did,side).grade==='leader'?form('archive',args,'논의 종료 및 보관','',path,'읽기 전용으로 보관할까요?'):''):'')
 }
 export function post(id) {
@@ -87,7 +94,8 @@ export function post(id) {
     const open=a.state==='open'&&debate(a.did).state==='open'
     return back('agenda/'+a.id,a.title)+heading(p.title,`<small>${esc(p.nickname)} · ${date(p)}</small><p class="prose">${esc(p.body)}</p>`)+
         (open&&team(a.did,a.side_no).grade==='leader'?form('pin',args,p.pinned?'핵심 정리에서 빼기':'핵심 정리에 추가'):'')+
-        (admin()?form('removePost',args,'게시글 삭제','','agenda/'+a.id,'글과 답글을 삭제할까요?'):'')+
+        (admin()&&team(a.did,a.side_no)?form('removePost',args,'게시글 삭제','','agenda/'+a.id,'글과 답글 및 모든 첨부 버전을 삭제할까요?'):'')+
+        materials(args,open)+
         panel('팀원 의견',list(db.replies.filter(r=>r.post_id===id),r=>`<div class="comment-item"><strong>${esc(r.nickname)} · ${date(r)}</strong><p class="prose">${esc(r.body)}</p></div>`)+
         (open?form('reply',args,'답글 등록',body('답글')):''))
 }

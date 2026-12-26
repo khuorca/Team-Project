@@ -1,11 +1,26 @@
 # 응용프로그래밍개발 3조 프로젝트
 
-## 100년의 예측 실행 방법
+## 팀원용 로컬 데모
 
-Eclipse의 **Existing Projects into Workspace**에서 Dynamic Web Project로 가져옵니다.
-기본 설정은 Tomcat 9입니다. 10.1은 가져오기 전에 `tools/Select-Tomcat.ps1`로 전환하거나 10.1용 ZIP을 사용하세요.
-Oracle 초기화, 관리자 지정, Tomcat 버전 선택 및 실행 절차는 [실행 안내](SETUP.md)를 참고하세요.
-시작 화면은 `src/main/webapp/index.jsp`입니다. Maven은 별도 자동 테스트에만 사용해도 됩니다.
+JDK 11 이상과 Apache Tomcat 9.0 또는 10.1을 준비합니다. Tomcat 폴더를 저장소 옆에 두거나 TOMCAT_HOME에 설치 경로를 지정합니다.
+
+- Windows에서 **run-demo.cmd**를 더블클릭하면 [데모](http://127.0.0.1:18081/future/)가 열립니다. VS Code에서는 터미널에 `.\run-demo.cmd`를 입력해도 됩니다.
+- 공개된 데모 계정은 `admin` / `BookClub2026!`입니다. 데모에 개인 정보나 실제 비밀번호를 입력하지 마세요. 일반 서버와 Oracle에는 이 계정이 자동 생성되지 않습니다.
+- 데모 DB는 PC마다 별도의 `.local/demo.mv.db`에 저장됩니다. 팀원끼리 같은 계정으로 각자 테스트할 수 있고 서로의 데이터는 동기화되지 않습니다. 한 PC에서 여러 역할을 시험하려면 일반 창과 시크릿 창을 나눠 사용합니다.
+- 일반 실행은 **run.cmd** 또는 **Ctrl+Shift+B**를 사용합니다. 두 방식 모두 JSP와 Servlet을 처리할 Tomcat을 실행합니다. index.html은 index.jsp로 연결됩니다.
+
+## VS Code에서 실행하기 (Windows)
+
+1. VS Code에서 `run.cmd`가 보이는 프로젝트 폴더를 엽니다.
+2. **Ctrl+Shift+B**를 누르거나 터미널에서 `.\run.cmd`를 실행합니다. [홈 화면](http://127.0.0.1:18080/future/)이 자동으로 열립니다. 서버를 실행한 터미널에서 Ctrl+C로 종료합니다.
+3. JSP, CSS, JS는 저장한 뒤 브라우저를 새로고침합니다. Java 수정 후에는 서버를 종료하고 다시 실행합니다. 이미 실행 중이면 실행 명령이 기존 페이지를 엽니다.
+4. 로컬 첫 가입자가 관리자입니다. **관리자 → 예측 등록**에서 주제를 추가하고 **전체 토론 → 토론 등록**에서 토론을 신청합니다. 관리자가 승인하면 공개됩니다.
+
+Java와 JSP는 UTF-8로 저장합니다.
+
+실행 스크립트는 이 PC에서만 접속할 수 있게 설정하고 Oracle 환경 변수 대신 내장 H2를 사용합니다. 처음 실행할 때 sql 폴더의 스키마와 예시 2개를 불러옵니다. 가입, 투표, 토론 기록은 Git에서 제외한 `.local/site.mv.db`에 유지됩니다. 이전 미리보기 DB와는 별개입니다.
+
+학교 PC용 Eclipse 및 Oracle 설정은 [실행 안내](SETUP.md)를 참고하세요.
 
 ---
 

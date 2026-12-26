@@ -2,6 +2,7 @@ import {current,query,url} from './paths.js'
 import {state,link,form,mine,admin,panel,esc} from './ui.js'
 import {home,browse,bindBrowse,detail,room,speech,request} from './public.js'
 import {auth,my,manage,edit,strategy,agenda,post} from './private.js'
+import {revealCards,animateVotes} from './motion.js'
 
 const view=document.querySelector('#view')
 const routes={home,explore:()=>browse(true),debates:()=>browse(false),prediction:detail,
@@ -48,14 +49,18 @@ async function load() {
         if(requestId!==revision) return
         Object.keys(state).forEach(k=>delete state[k])
         Object.assign(state,data)
+        const first=!loaded
+        const previous=new Map([...view.querySelectorAll('.vote-bar.filled')].map(bar=>[bar.dataset.vote,bar.firstElementChild.style.width]))
         loaded=true
         render()
+        if(first && current==='home') revealCards(view)
+        if(!['explore','debates'].includes(current)) animateVotes(view,previous)
     } catch(error) {
         if(requestId!==revision) return
         loaded=false
         view.className='page-main'
         view.innerHTML=panel('연결을 확인해 주세요',`<p>${esc(error.message)}</p><button id="retry" class="btn-outline">다시 시도</button>`)
-        document.querySelector('#retry').onclick=load
+        document.querySelector('#retry').onclick=()=>location.reload()
         console.error(error)
     }
 }
@@ -66,7 +71,14 @@ document.addEventListener('submit',async e=>{
     e.preventDefault()
     if(busy||f.dataset.confirm&&!confirm(f.dataset.confirm)) return
     const action=f.dataset.action
-    const data=new URLSearchParams(new FormData(f))
+    const inputs=new FormData(f)
+    const file=inputs.get('file')
+    if(file?.name && (!file.size || file.size>5*1024*1024)) {
+        notice('5MB 이하의 비어 있지 않은 파일을 선택하세요.')
+        return
+    }
+    if(!file?.name) inputs.delete('file')
+    const data=file?.name?inputs:new URLSearchParams(inputs)
     data.set('action',action)
     busy=true
     f.querySelector('button').disabled=true

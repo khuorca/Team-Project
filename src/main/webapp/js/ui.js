@@ -30,10 +30,10 @@ export const comments = id => state.remarks.filter(r=>r.did===id)
 export const total = r => r.yes_count+r.no_count
 export const score = d => d.likes+comments(d.id).length+total(d)
 export const popular = (items,rank) => [...items].sort((a,b)=>rank(b)-rank(a)||a.id-b.id)
-export function bars(r,pred=false) {
+export function bars(r,pred=false,key=pred?'p':'d') {
     const n=total(r), high=n?Math.round(100*r.yes_count/n):0
     return `<div class="vote-summary"><span>${pred?'가능성 높음':'찬성'} ${high}%</span><span>${n}표</span><span>${pred?'터무니없음':'반대'} ${n?100-high:0}%</span></div>
-        <div class="vote-bar ${n?'filled':''}"><div class="vote-bar-fill" style="width:${high}%"></div></div>`
+        <div data-vote="${key}${r.id}" class="vote-bar ${n?'filled':''}"><div class="vote-bar-fill" style="width:${high}%"></div></div>`
 }
 export function ballot(r,pred=false) {
     const names=pred?['가능성 높음','터무니없음']:['찬성','반대']

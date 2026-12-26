@@ -5,3 +5,5 @@
 db.properties
 .settings/org.eclipse.wst.server.core.prefs
 .settings/org.eclipse.wst.common.project.facet.core.prefs
+
+/.local/
