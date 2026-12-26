@@ -1,7 +1,7 @@
 import {current,query,url} from './paths.js'
 import {state,link,form,mine,admin,panel,esc} from './ui.js'
 import {home,browse,bindBrowse,detail,room,speech,request} from './public.js'
-import {auth,my,manage,edit,strategy,agenda,post} from './private.js'
+import {auth,my,manage,edit,strategy,agenda,post} from './private.js?v=login2'
 import {revealCards,animateVotes} from './motion.js'
 
 const view=document.querySelector('#view')
@@ -72,6 +72,11 @@ document.addEventListener('submit',async e=>{
     if(busy||f.dataset.confirm&&!confirm(f.dataset.confirm)) return
     const action=f.dataset.action
     const inputs=new FormData(f)
+    if(action==='login' && view.dataset.localMode==='normal' &&
+        inputs.get('login').trim().toLowerCase()==='admin' && inputs.get('password')==='1234') {
+        notice('데모 계정입니다. 아래의 데모 로그인 링크를 눌러 주세요.')
+        return
+    }
     const file=inputs.get('file')
     if(file?.name && (!file.size || file.size>5*1024*1024)) {
         notice('5MB 이하의 비어 있지 않은 파일을 선택하세요.')
