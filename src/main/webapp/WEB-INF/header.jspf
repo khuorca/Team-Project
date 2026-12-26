@@ -19,7 +19,7 @@
 <body>
 <div class="container">
     <% if(Boolean.getBoolean("future.demo") && Boolean.getBoolean("future.local")) { %>
-    <div class="demo-note">로컬 데모 · admin / BookClub2026! · 실제 개인정보를 입력하지 마세요.</div>
+    <div class="demo-note">로컬 데모 · admin / 1234 · 실제 개인정보를 입력하지 마세요.</div>
     <% } %>
     <header>
         <div class="header-inner">

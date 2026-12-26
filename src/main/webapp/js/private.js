@@ -10,7 +10,7 @@ export function auth(signup) {
         ${form(signup?'signup':'login',{},name,
             field('login','아이디','',32,'text','autocomplete="username" pattern="[a-zA-Z0-9_]{3,32}"')+
             (signup?field('nickname','닉네임','',24):'')+
-            field('password','비밀번호','',128,'password',`minlength="8" autocomplete="${password}"`)+
+            field('password','비밀번호','',128,'password',`minlength="${!signup&&document.querySelector('.demo-note')?4:8}" autocomplete="${password}"`)+
             (signup?field('confirm','비밀번호 확인','',128,'password','autocomplete="new-password"'):''))}
         <div class="login-links">${signup?link('login','로그인',''):link('signup','회원가입','')}${link('home','홈으로 돌아가기','')}</div></section>`
 }

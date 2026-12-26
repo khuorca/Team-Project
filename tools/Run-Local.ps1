@@ -7,7 +7,7 @@ if($Demo){
     if(!$PSBoundParameters.ContainsKey('Port')){ $Port=18081 }
     if($Port -eq 18080){ throw 'Choose a separate port for the demo' }
     $data="$root/.local/demo"
-    Write-Host 'Local demo only: admin / BookClub2026!'
+    Write-Host 'Local demo only: admin / 1234'
 }
 if(!$TomcatHome){
     $TomcatHome=Get-ChildItem -Path $root,(Split-Path $root) -Directory |

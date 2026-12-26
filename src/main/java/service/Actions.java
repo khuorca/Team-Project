@@ -63,7 +63,9 @@ public final class Actions {
     private int account(boolean signup) throws Exception {
         String login=field("login",32).toLowerCase(Locale.ROOT);
         String pw=data.getOrDefault("password","");
-        check(login.matches("[a-z0-9_]{3,32}") && pw.length()>=8 && pw.length()<=128 && !pw.isBlank(),
+        boolean demoLogin=!signup && login.equals("admin") && Boolean.getBoolean("future.demo")
+            && Boolean.getBoolean("future.local") && System.getenv("DB_URL")==null;
+        check(login.matches("[a-z0-9_]{3,32}") && pw.length()>=(demoLogin?4:8) && pw.length()<=128 && !pw.isBlank(),
             "아이디는 영문·숫자·밑줄 3~32자, 비밀번호는 8~128자입니다.");
         if(signup) {
             check(pw.equals(data.get("confirm")),"비밀번호가 일치하지 않습니다.");
